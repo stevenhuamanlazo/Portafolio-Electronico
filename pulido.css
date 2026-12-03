@@ -1,0 +1,96 @@
+/* ==========================================================================
+   PULIDO — se carga al final y reordena ritmo, iconos y tarjetas.
+   Todo lo de aquí sobreescribe a styles / extras / tema / tech / index / moderno.
+   ========================================================================== */
+
+/* ---------- Iconos SVG (reemplazan a los emojis) ---------- */
+.ico { width: 1.15em; height: 1.15em; flex-shrink: 0; vertical-align: -0.2em; }
+.stat-icon .ico, .cv-ico .ico, .arch-ico .ico { width: 20px; height: 20px; }
+.service-icon .ico { width: 26px; height: 26px; }
+.tech-pill, .hero-meta li { display: inline-flex; align-items: center; gap: .5rem; }
+.tech-pill .ico { color: var(--terracota, #38bdf8); }
+.hero-meta li .ico { color: var(--terracota, #38bdf8); width: 1em; height: 1em; }
+.biblio-card h3 { display: flex; align-items: center; gap: .55rem; }
+.biblio-card h3 .ico { color: var(--terracota, #38bdf8); }
+
+/* ---------- Ritmo vertical: menos aire, secciones más densas ---------- */
+.section { padding: clamp(2.25rem, 5vw, 3.5rem) 0; }
+.section-title { margin-bottom: 1.5rem; }
+.hero-section { padding: 1.5rem 0 2.25rem; }
+.tech-stack-strip { padding: 1.5rem 0 .5rem; }
+.tech-icons-grid { gap: .6rem; }
+.tech-pill { padding: .55rem .95rem; font-size: .85rem; }
+
+/* ---------- Hero: sin adornos sueltos ---------- */
+.hero-meta { gap: .45rem; margin-bottom: 1.2rem; }
+.hero-meta li { font-size: .74rem; padding: .4rem .75rem; }
+.badge-float strong { font-variant-numeric: tabular-nums; }
+
+/* ---------- Terminal: sin hueco muerto, alineada arriba ---------- */
+.systems-grid { align-items: start; }
+.terminal { position: sticky; top: 5.5rem; }
+.terminal-body { min-height: 0; flex: none; }
+.arch-node { padding-block: .7rem; }
+
+/* ---------- Servicios: tarjetas planas, un solo acento ---------- */
+.service-card, html[data-theme="dark"] .service-card {
+  background: var(--bg-card, rgba(255,255,255,.04));
+  border: 1px solid var(--border, rgba(255,255,255,.08));
+  padding: 1.6rem 1.4rem;
+}
+.service-card.card-orange, .service-card.card-blue, .service-card.card-green, .service-card.card-pink,
+html[data-theme="dark"] .service-card.card-orange, html[data-theme="dark"] .service-card.card-blue,
+html[data-theme="dark"] .service-card.card-green, html[data-theme="dark"] .service-card.card-pink {
+  background: var(--bg-card, rgba(255,255,255,.04));
+}
+.service-icon { background: rgba(56,189,248,.12); color: var(--terracota, #38bdf8); border-radius: 12px; }
+html[data-theme="light"] .service-icon { background: rgba(2,132,199,.1); color: #0369a1; }
+.service-card:hover { transform: translateY(-3px); }
+
+/* ---------- Proyecto destacado ---------- */
+.project-featured {
+  grid-column: 1 / -1; display: grid; grid-template-columns: 1.15fr 1fr; gap: 1.6rem; align-items: center;
+  padding: 1.1rem;
+}
+.project-featured .project-thumb { height: 100%; min-height: 260px; margin-bottom: 0; }
+.project-featured .project-thumb img { object-position: top left; }
+.project-featured .project-details { display: block; padding: .6rem .8rem .6rem 0; }
+.project-featured h3 { font-size: 1.5rem; margin: .15rem 0 .5rem; }
+.project-featured .project-details p { font-size: .92rem; line-height: 1.6; }
+.pf-eyebrow { font: 700 .72rem var(--font-mono, monospace); letter-spacing: .08em; text-transform: uppercase; color: var(--terracota, #38bdf8) !important; margin: 0; }
+.pf-facts { display: flex; flex-wrap: wrap; gap: .5rem 1.4rem; list-style: none; padding: 0; margin: .9rem 0; font-size: .82rem; color: var(--text-muted); }
+.pf-facts strong { font-size: 1.25rem; color: var(--text-dark); margin-right: .25rem; font-variant-numeric: tabular-nums; }
+.pf-links { display: flex; flex-wrap: wrap; gap: .6rem; margin-top: 1.1rem; }
+.project-featured .btn { min-height: 44px; }
+
+/* ---------- Proyectos: se muestran 7 y el resto bajo demanda ---------- */
+.projects-grid.is-collapsed .project-card:nth-child(n+8) { display: none; }
+.proj-more-wrap { display: flex; justify-content: center; margin-top: 1.4rem; }
+.proj-more-wrap[hidden] { display: none; }
+
+/* ---------- Reflexión por semana: acordeón ---------- */
+.reflect-weeks { max-width: 860px; margin: 1.6rem auto 0; text-align: left; }
+.reflect-weeks > summary {
+  cursor: pointer; list-style: none; font-weight: 700; font-size: 1rem; min-height: 48px;
+  display: flex; align-items: center; justify-content: space-between; gap: 1rem;
+  padding: .7rem 1.1rem; border-radius: 14px; border: 1px solid var(--border, rgba(255,255,255,.1));
+  background: var(--bg-card, rgba(255,255,255,.04));
+}
+.reflect-weeks > summary::-webkit-details-marker { display: none; }
+.reflect-weeks > summary::after { content: "+"; font: 600 1.3rem var(--font-mono, monospace); color: var(--terracota, #38bdf8); transition: transform .2s; }
+.reflect-weeks[open] > summary::after { transform: rotate(45deg); }
+.reflect-weeks .rw-count { font-weight: 500; font-size: .8rem; color: var(--text-muted); margin-right: auto; margin-left: .6rem; }
+.reflect-weeks[open] > ol { margin-top: .9rem; }
+
+/* ---------- Responsive ---------- */
+@media (max-width: 860px) {
+  .project-featured { grid-template-columns: 1fr; }
+  .project-featured .project-thumb { min-height: 200px; }
+  .project-featured .project-details { padding: 0 .4rem .6rem; }
+  .terminal { position: static; }
+}
+@media (prefers-reduced-motion: reduce) { .terminal { position: static; } }
+
+/* ---------- Tira de tecnologías: 4 + 4 parejo ---------- */
+.tech-icons-grid { display: grid; grid-template-columns: repeat(4, auto); justify-content: center; gap: .6rem; }
+@media (max-width: 860px) { .tech-icons-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } .tech-pill { justify-content: center; } }

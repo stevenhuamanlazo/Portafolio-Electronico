@@ -7,9 +7,9 @@ document.addEventListener("DOMContentLoaded", () => {
   const typedEl = document.getElementById("typed-name");
   if (typedEl && !prefersReducedMotion) {
     const roles = [
-      "Desarrollador Frontend",
-      "Especialista en UI/UX",
-      "Ingeniero de Sistemas",
+      "Desarrollador Web",
+      "Frontend y APIs REST",
+      "Ingeniero de Sistemas en formación",
       "Apasionado por la Accesibilidad"
     ];
     let roleIndex = 0;

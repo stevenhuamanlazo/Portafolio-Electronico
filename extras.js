@@ -226,20 +226,13 @@
         title.classList.remove("glitch");
       };
 
-      // Ciclo infinito: aparece → glitch → se mantiene → desaparece → pausa
-      while (true) {
-        if (squiggle) squiggle.classList.remove("on");
-        await run(1300, "in");
-        if (squiggle) squiggle.classList.add("on");
-        await sleep(1100);
-        await glitch();
-        await sleep(1300);
-        await glitch();
-        await sleep(900);
-        if (squiggle) squiggle.classList.remove("on");
-        await run(800, "out");
-        await sleep(350);
-      }
+      // Entrada única: aparece → un glitch breve → se queda fijo (sin bucle)
+      if (squiggle) squiggle.classList.remove("on");
+      await run(1300, "in");
+      if (squiggle) squiggle.classList.add("on");
+      await sleep(900);
+      await glitch();
+
     });
   }
 
