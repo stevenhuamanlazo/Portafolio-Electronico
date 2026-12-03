@@ -1,0 +1,567 @@
+<!-- Semana 13: se carga automáticamente en cuaderno.html (cuaderno/js/cargar.js) -->
+<li class="week-card" id="semana-13">
+        <div class="week-marker" aria-hidden="true">13</div>
+        <article class="card-body">
+          <header class="card-header">
+            <span class="week-label">REGISTRO SEMANAL</span>
+            <h2>Semana 13</h2>
+          </header>
+
+          <section class="section-block">
+            <h3>1. Descripción de temas aprendidos con mis propias palabras</h3>
+            <div class="entry">
+
+              <details class="topic" open>
+                <summary>APIs RESTful con Django REST Framework — curso teórico</summary>
+                <div class="topic-body">
+                  <p><strong>Django REST Framework (DRF)</strong> convierte modelos Django en endpoints JSON siguiendo los principios REST: recursos identificados por URL, operaciones con verbos HTTP (GET, POST, PUT, PATCH, DELETE) y representaciones negociables. El flujo completo es:</p>
+                  <div class="table-wrap"><table><thead><tr><th>Capa</th><th>Clase DRF</th><th>Rol</th></tr></thead><tbody>
+                    <tr><td>Serialización</td><td><code>ModelSerializer</code> / <code>HyperlinkedModelSerializer</code></td><td>Convierte modelos ↔ JSON; alberga toda la validación de campo y cruzada</td></tr>
+                    <tr><td>Vista</td><td><code>ViewSet</code> / mixins (<code>ListModelMixin</code>, <code>CreateModelMixin</code>…)</td><td>Mapea acciones (list, retrieve, create, update, destroy) a métodos HTTP</td></tr>
+                    <tr><td>Enrutado</td><td><code>DefaultRouter</code></td><td>Genera rutas CRUD + <code>@action</code> y la raíz hipervínculada (<code>/api/</code>)</td></tr>
+                    <tr><td>Paginación</td><td><code>PageNumberPagination</code> / <code>LimitOffsetPagination</code></td><td>Devuelve <code>count</code>, <code>next</code>, <code>previous</code> y <code>results</code> sin cargar toda la tabla</td></tr>
+                    <tr><td>Filtrado</td><td><code>FilterSet</code> de django-filter</td><td>Traduce parámetros de query a SQL lazy; nunca filtra en memoria</td></tr>
+                    <tr><td>Throttling</td><td><code>AnonRateThrottle</code>, <code>UserRateThrottle</code>, <code>ScopedRateThrottle</code></td><td>Límite de peticiones por IP o usuario; scopes especiales por acción</td></tr>
+                    <tr><td>Permisos</td><td><code>BasePermission</code></td><td>Control fino por vista y por objeto (<code>has_object_permission</code>)</td></tr>
+                    <tr><td>Documentación</td><td><code>drf-spectacular</code></td><td>Genera esquema OpenAPI 3 automático + Swagger UI / Redoc</td></tr>
+                  </tbody></table></div>
+                  <p><strong>HATEOAS</strong> (Hypermedia as the Engine of Application State): cada recurso incluye un bloque <code>_links</code> con hipervínculos a las acciones disponibles según el estado actual. Por ejemplo, un pedido <em>pendiente</em> expone <code>pagar</code> y <code>cancelar</code>; uno <em>entregado</em> no expone ninguno. El cliente descubre la API navegando desde <code>/api/</code> sin hard-codear rutas.</p>
+                </div>
+              </details>
+
+              <details class="topic">
+                <summary>Serializers: validación en capas y escritura anidada transaccional</summary>
+                <div class="topic-body">
+                  <p>Un <code>HyperlinkedModelSerializer</code> expone URLs hipervínculadas en lugar de IDs numéricos. La validación tiene tres capas:</p>
+                  <ul>
+                    <li><code>validate_&lt;campo&gt;()</code> — valida un campo aislado (ej. precio máximo, nombre sin espacios extra).</li>
+                    <li><code>validate()</code> — validación cruzada entre campos y contexto (ej. stock activo &gt; 0, orgánico solo con certificación).</li>
+                    <li>Restricciones de modelo — <code>UniqueConstraint</code>, <code>MinValueValidator</code>, <code>MaxValueValidator</code>.</li>
+                  </ul>
+                  <p>La creación de pedidos es <strong>escritura anidada transaccional</strong>: dentro de <code>create()</code> con <code>@transaction.atomic</code> se bloquean las filas de producto con <code>select_for_update()</code> para evitar condición de carrera (doble venta del último lote), se crean los <code>ItemPedido</code>, se descuenta el stock, se calcula el descuento del cupón y el envío, y se actualiza el total en un solo commit.</p>
+                </div>
+              </details>
+
+              <details class="topic">
+                <summary>CORS, CSRF y seguridad en APIs con sesión</summary>
+                <div class="topic-body">
+                  <p>Cuando un SPA consume la API desde otro origen, entran dos mecanismos de seguridad:</p>
+                  <div class="table-wrap"><table><thead><tr><th>Mecanismo</th><th>Librería / Setting</th><th>Qué hace</th></tr></thead><tbody>
+                    <tr><td>CORS</td><td><code>django-cors-headers</code></td><td>Añade cabeceras <code>Access-Control-Allow-Origin</code> solo para orígenes en <code>CORS_ALLOWED_ORIGINS</code>; nunca <code>*</code> cuando hay cookies</td></tr>
+                    <tr><td>CSRF</td><td><code>CsrfMiddleware</code> + <code>ensure_csrf_cookie</code></td><td>El cliente hace GET <code>/api/csrf/</code> para obtener el token; lo reenvía como cabecera <code>X-CSRFToken</code> en cada mutación</td></tr>
+                    <tr><td>Rotación</td><td><code>rotate_token()</code> interno de Django</td><td><code>login()</code> rota el token; el SPA debe volver a pedir GET <code>/api/csrf/</code> tras iniciar sesión</td></tr>
+                  </tbody></table></div>
+                  <p>El header <code>X-CSRFToken</code> debe listarse en <code>CORS_ALLOW_HEADERS</code>; de lo contrario el preflight OPTIONS lo bloquea y el POST falla con 403.</p>
+                </div>
+              </details>
+
+              <details class="topic">
+                <summary>Spring Boot + Spring Data JPA — práctica calificada (curso teórico)</summary>
+                <div class="topic-body">
+                  <p><strong>Spring Boot</strong> arranca un servidor embebido (Tomcat) con cero configuración XML. El stack de la práctica calificada 10:</p>
+                  <div class="table-wrap"><table><thead><tr><th>Capa</th><th>Anotación / Clase</th><th>Rol</th></tr></thead><tbody>
+                    <tr><td>Entidad JPA</td><td><code>@Entity</code>, <code>@Id</code>, <code>@GeneratedValue</code></td><td>Mapea la tabla <code>docentes</code> en MySQL 8.0</td></tr>
+                    <tr><td>Repositorio</td><td><code>JpaRepository&lt;Docente, Long&gt;</code></td><td>Hereda CRUD + soporte de paginación; métodos derivados como <code>findByCiuDocente</code></td></tr>
+                    <tr><td>Controlador REST</td><td><code>@RestController</code>, <code>@RequestMapping("/api/docentes")</code></td><td>Expone los endpoints; convierte objetos a JSON con Jackson</td></tr>
+                    <tr><td>Validación</td><td><code>@NotBlank</code>, <code>@Email</code>, <code>@Min(0)</code>, <code>@Past</code></td><td>Bean Validation de Jakarta; <code>@Valid</code> en el parámetro activa la validación</td></tr>
+                    <tr><td>Documentación</td><td><code>springdoc-openapi 3.1.1</code></td><td>Genera Swagger UI en <code>/swagger-ui.html</code></td></tr>
+                  </tbody></table></div>
+                  <p>La entidad <code>Docente</code> tiene los campos: <code>idDocente</code>, <code>nomDocente</code>, <code>dirDocente</code>, <code>ciuDocente</code>, <code>emailDocente</code>, <code>fecNacimiento</code> (<code>@Past</code>) y <code>tiempoServicio</code> (<code>@Min(0)</code>). Los 8 endpoints incluyen listado paginado (<code>?page=0&amp;size=10</code>), CRUD básico, búsqueda por ciudad, filtro por años de experiencia y el agregado <code>GET /api/docentes/edad-promedio</code>.</p>
+                </div>
+              </details>
+
+            </div>
+          </section>
+
+          <section class="section-block">
+            <h3>2. Ejercicios de laboratorio - Resultados</h3>
+            <dl class="lab-grid">
+
+              <div class="lab-item span-full"><dt>Ejercicio</dt><dd>
+                <p><strong>Ejercicio 0 (teórico):</strong> Práctica calificada 10 con <strong>Spring Boot 4.2.0 + Spring Data JPA + MySQL 8.0 + springdoc-openapi 3.1.1</strong>. API RESTful de gestión de docentes con 8 endpoints, paginación, validaciones Jakarta Bean Validation y Swagger UI.</p>
+                <p><strong>Ejercicio 1 — Práctica individual (AgroMantaro Market API):</strong> Marketplace agroecológico con Django 5.2 y DRF 3.18. Modelos: <code>Productor</code> (región, certificación SENASA/PGS/Comercio Justo), <code>Categoria</code> (árbol jerárquico con <code>ids_descendientes()</code>), <code>Producto</code> (estados, unidades, índices de BD), <code>Resena</code> (solo compradores verificados), <code>Cupon</code> (porcentaje, vigencia, usos máximos) y <code>Pedido</code>/<code>ItemPedido</code> (ciclo de vida: pendiente → pagado → enviado → entregado/cancelado con devolución de stock).</p>
+                <p><strong>Ejercicio 2 — Práctica grupal (con Gago Uribe Edgar Robert):</strong> Repositorio compartido con dos casos. Caso 1 (Edgar): <strong>Biblioteca Central UNCP</strong> — API DRF con libros, préstamos (multa S/ 2/día, máx. 5 activos), usuarios y módulo <code>comun</code> (throttling, auditoría, autenticación por token con expiración de 12 h). Caso 2 (Steven): <strong>TecnoMarket Perú</strong> — API DRF con productos (SKU, descuento, especificaciones JSON), órdenes con <code>numero_seguimiento</code> TM-XXXX autogenerado y tiempo estimado de entrega (3-5 días), carrito y reseñas.</p>
+              </dd></div>
+
+              <div class="lab-item span-full"><dt>Procedimiento</dt><dd>
+                <ol>
+                  <li>Sesión de teoría: Spring Boot 4.2, <code>@Entity</code>, <code>JpaRepository</code>, <code>@RestController</code>, Bean Validation y springdoc-openapi; práctica calificada con 5 docentes de prueba.</li>
+                  <li><strong>AgroMantaro — Paso 1 · Modelos:</strong> <code>Productor</code>, <code>Categoria</code> con <code>ids_descendientes()</code> (BFS), <code>Producto</code> con <code>_slug_unico()</code>, <code>Resena</code> con <code>UniqueConstraint</code>, <code>Cupon</code> con <code>motivo_invalido()</code> y <code>Pedido</code> con ciclo de vida (<code>pagar()</code>, <code>avanzar()</code>, <code>cancelar()</code>).</li>
+                  <li><strong>AgroMantaro — Paso 2 · Serializers:</strong> <code>HyperlinkedModelSerializer</code>, bloque <code>_links</code> dinámico por estado, validación cruzada (stock/estado, orgánico/certificación, productor propio) y <code>PedidoSerializer.create()</code> transaccional con <code>select_for_update()</code>.</li>
+                  <li><strong>AgroMantaro — Paso 3 · ViewSets y Router:</strong> <code>DefaultRouter</code> con 5 ViewSets; acciones personalizadas: <code>resenas</code>, <code>destacados</code>, <code>reponer-stock</code>, <code>pagar</code>, <code>cancelar</code>, <code>avanzar</code>, <code>validar-cupon</code>.</li>
+                  <li><strong>AgroMantaro — Paso 4 · Paginación + Filtros:</strong> <code>PaginacionEstandar</code> (page_size=10, máx=50, metadatos HATEOAS) y <code>PaginacionResenas</code> (limit-offset); <code>ProductoFilter</code> con <code>categoria_arbol</code> (SQL recursivo BFS), <code>en_stock</code> y <code>calificacion_min</code>.</li>
+                  <li><strong>AgroMantaro — Paso 5 · CORS/CSRF/Docs:</strong> <code>CsrfView</code> con <code>@ensure_csrf_cookie</code>, <code>SesionView</code> con <code>@csrf_protect</code>, aviso de rotación de token, <code>CORS_ALLOW_HEADERS</code> con <code>x-csrftoken</code>; esquema OpenAPI con drf-spectacular + Swagger UI.</li>
+                  <li><strong>Grupal — Caso 1 (Edgar):</strong> modelos <code>Libro</code> (ISBN, estante, piso), <code>Autor</code>, <code>Categoria</code>, <code>Prestamo</code> (multa S/ 2/día, máx. 5 activos); módulo <code>comun</code> con <code>TokenConExpiracion</code>, <code>BurstRateThrottle</code>, <code>AuditoriaMixin</code>; frontend HTML/CSS/JS puro.</li>
+                  <li><strong>Grupal — Caso 2 (Steven):</strong> modelos <code>Producto</code> (SKU, descuento, especificaciones JSON), <code>Orden</code> (<code>numero_seguimiento</code> TM-XXXX, <code>tiempo_estimado_entrega</code> 3-5 días), <code>ItemOrden</code>, <code>Carrito</code>, <code>Resena</code>; throttling, permisos y paginación en módulo <code>comun</code>.</li>
+                  <li>Integración al branch <code>main</code> mediante Pull Requests desde <code>dev/Huamanlazo-Steven</code>.</li>
+                </ol>
+              </dd></div>
+
+              <div class="lab-item span-full"><dt>Resultado</dt><dd>
+                <p><strong>Spring Boot (Práctica 10):</strong> API operativa con los 8 endpoints, Swagger UI en <code>/swagger-ui.html</code>, paginación <code>?page=0&amp;size=10</code> y validaciones Jakarta activas (email, fecha pasada, años de servicio ≥ 0).</p>
+                <p><strong>AgroMantaro Market API:</strong> marketplace funcional con CRUD completo de productores/categorías/productos, reseñas verificadas (solo compradores), ciclo de pedido con descuento de cupón y envío gratis desde S/ 120, API root navegable en <code>/api/</code>, Swagger UI en <code>/api/docs/</code> y filtros avanzados por árbol de categorías.</p>
+                <p><strong>Grupal Caso 1 (Biblioteca):</strong> catálogo paginado de libros con filtros de categoría/año/disponibilidad, préstamos con multa automática (S/ 2/día), token con expiración de 12 horas, throttling por burst y auditoría en archivo de log rotante.</p>
+                <p><strong>Grupal Caso 2 (TecnoMarket):</strong> API de marketplace tech con productos por SKU/marca/categoría, órdenes con número de seguimiento TM-XXXX autogenerado, carrito de compras y reseñas verificadas con filtros y paginación.</p>
+              </dd></div>
+
+              <div class="lab-item span-full"><dt>Observaciones</dt><dd>
+                <p>La condición de carrera en <code>PedidoSerializer.create()</code> fue el caso más interesante: si dos usuarios compran el último lote simultáneamente, ambas validaciones del serializer pueden pasar (el stock aún es suficiente cuando cada una comprueba), pero luego uno de los <code>UPDATE</code> deja stock negativo. La solución fue <code>select_for_update()</code> dentro de <code>@transaction.atomic</code>, que bloquea la fila hasta que el commit libera el candado.</p>
+                <p>El problema del preflight CORS/CSRF fue otro hallazgo real del desarrollo: el header <code>X-CSRFToken</code> que el SPA envía en el POST quedaba bloqueado por el navegador porque el servidor no lo declaraba en <code>Access-Control-Allow-Headers</code>. Solución: agregar <code>"x-csrftoken"</code> a <code>CORS_ALLOW_HEADERS</code> en <code>settings.py</code>.</p>
+                <p>En el Caso 1 grupal, el <code>TokenConExpiracion</code> del módulo <code>comun</code> sobreescribe <code>authenticate_credentials()</code> y compara <code>token.created + timedelta(hours=TOKEN_VIDA_HORAS)</code> con <code>timezone.now()</code> para expirar el token sin dependencia externa.</p>
+                <div class="table-wrap"><table><caption>Repositorios de la semana 13</caption><thead><tr><th>Práctica</th><th>Repositorio</th></tr></thead><tbody>
+                  <tr><td>Individual — AgroMantaro Market API</td><td><a href="https://github.com/stevenhuamanlazo/daw-sem13-agromantaro-api" target="_blank" rel="noopener">stevenhuamanlazo/daw-sem13-agromantaro-api</a></td></tr>
+                  <tr><td>Grupal — Biblioteca UNCP + TecnoMarket</td><td><a href="https://github.com/E5gar/GuiaPracticaGrupalSemana13" target="_blank" rel="noopener">E5gar/GuiaPracticaGrupalSemana13</a></td></tr>
+                </tbody></table></div>
+              </dd></div>
+
+              <div class="lab-item span-full"><dt>Evidencia</dt><dd>
+                <ul>
+                  <li>Repositorio individual: <a href="https://github.com/stevenhuamanlazo/daw-sem13-agromantaro-api" target="_blank" rel="noopener">github.com/stevenhuamanlazo/daw-sem13-agromantaro-api</a></li>
+                  <li>Repositorio grupal: <a href="https://github.com/E5gar/GuiaPracticaGrupalSemana13" target="_blank" rel="noopener">github.com/E5gar/GuiaPracticaGrupalSemana13</a></li>
+                  <li>Práctica individual (PDF): <a href="assets/Sem13/Guia_Practica_Individual_Semana13.pdf" target="_blank" rel="noopener">AgroMantaro Market API — Guía práctica</a></li>
+                  <li>Práctica grupal (PDF): <a href="assets/Sem13/Guia_Practica_Grupal_Semana13.pdf" target="_blank" rel="noopener">Práctica Grupal — Biblioteca UNCP + TecnoMarket</a></li>
+                </ul>
+              </dd></div>
+
+              <div class="lab-item span-full"><dt>Captura</dt><dd>
+                <div class="subgroups" data-default="all" data-label="Filtrar capturas por ejercicio">
+
+                  <div class="subgroup" data-ex="0" data-label="Teoría" data-short="Teo.">
+                    <div class="subgroup-head"><span class="ex-chip">Teoría</span><span class="ex-title">Curso teórico · API de Docentes con Spring Boot (Práctica 10)</span><span class="ex-count">6 capturas</span></div>
+                    <ol class="shots" aria-label="Capturas del curso teórico">
+                      <li><figure class="shot-card">
+                        <a class="shot-link" href="assets/Sem13/s13_teo_01_postman_crear.jpg" target="_blank" rel="noopener"><img src="assets/Sem13/s13_teo_01_postman_crear.jpg" alt="POST /api/docentes: creación de un docente con datos válidos (200)." loading="lazy" /></a>
+                        <figcaption>Postman: POST <code>/api/docentes</code> crea al docente Luis Mendoza (código 200).</figcaption>
+                      </figure></li>
+                      <li><figure class="shot-card">
+                        <a class="shot-link" href="assets/Sem13/s13_teo_02_postman_paginacion.jpg" target="_blank" rel="noopener"><img src="assets/Sem13/s13_teo_02_postman_paginacion.jpg" alt="GET /api/docentes?page=0&size=2: listado paginado, primera página." loading="lazy" /></a>
+                        <figcaption>Postman: listado paginado con <code>page=0&amp;size=2</code>.</figcaption>
+                      </figure></li>
+                      <li><figure class="shot-card">
+                        <a class="shot-link" href="assets/Sem13/s13_teo_03_postman_ciudad.jpg" target="_blank" rel="noopener"><img src="assets/Sem13/s13_teo_03_postman_ciudad.jpg" alt="GET /api/docentes/ciudad/Cusco devuelve Juan Pérez y María Quispe." loading="lazy" /></a>
+                        <figcaption>Postman: docentes que residen en Cusco.</figcaption>
+                      </figure></li>
+                      <li><figure class="shot-card">
+                        <a class="shot-link" href="assets/Sem13/s13_teo_04_postman_edad_promedio.jpg" target="_blank" rel="noopener"><img src="assets/Sem13/s13_teo_04_postman_edad_promedio.jpg" alt="GET /api/docentes/edad-promedio devuelve edadPromedio 38.8." loading="lazy" /></a>
+                        <figcaption>Postman: <code>edad-promedio</code> = 38.8 años.</figcaption>
+                      </figure></li>
+                      <li><figure class="shot-card">
+                        <a class="shot-link" href="assets/Sem13/s13_teo_05_postman_validacion_400.jpg" target="_blank" rel="noopener"><img src="assets/Sem13/s13_teo_05_postman_validacion_400.jpg" alt="POST con datos inválidos: respuesta 400 con el detalle de los tres errores de validación." loading="lazy" /></a>
+                        <figcaption>Respuesta 400 del <code>GlobalExceptionHandler</code> con los tres errores de validación.</figcaption>
+                      </figure></li>
+                      <li><figure class="shot-card">
+                        <a class="shot-link" href="assets/Sem13/s13_teo_06_swagger_docentes.jpg" target="_blank" rel="noopener"><img src="assets/Sem13/s13_teo_06_swagger_docentes.jpg" alt="Swagger UI con los endpoints de docente-controller." loading="lazy" /></a>
+                        <figcaption>Swagger UI (springdoc-openapi) con los endpoints de <code>docente-controller</code>.</figcaption>
+                      </figure></li>
+                    </ol>
+                  </div>
+
+                  <div class="subgroup" data-ex="1" data-label="Individual" data-short="Ind.">
+                    <div class="subgroup-head"><span class="ex-chip">Ejercicio 1</span><span class="ex-title">AgroMantaro Market API — DRF + CORS/CSRF + Swagger</span><span class="ex-count">8 capturas</span></div>
+                    <ol class="shots" aria-label="Capturas de la práctica individual AgroMantaro">
+                      <li><figure class="shot-card">
+                        <a class="shot-link" href="assets/Sem13/s13_ind_01_modelos.jpg" target="_blank" rel="noopener"><img src="assets/Sem13/s13_ind_01_modelos.jpg" alt="Modelos Django: Productor con Region y Certificacion choices, Categoria con ids_descendientes(), Producto con estados y unidades." loading="lazy" /></a>
+                        <figcaption>Modelos <code>Productor</code>, <code>Categoria</code> y <code>Producto</code> con sus enumeraciones.</figcaption>
+                      </figure></li>
+                      <li><figure class="shot-card">
+                        <a class="shot-link" href="assets/Sem13/s13_ind_02_pedido_modelo.jpg" target="_blank" rel="noopener"><img src="assets/Sem13/s13_ind_02_pedido_modelo.jpg" alt="Modelo Pedido con ciclo de vida pagar/avanzar/cancelar, ConflictoDeEstado, Cupon con motivo_invalido() y ItemPedido." loading="lazy" /></a>
+                        <figcaption>Modelo <code>Pedido</code>: ciclo de vida, cupones y devolución de stock.</figcaption>
+                      </figure></li>
+                      <li><figure class="shot-card">
+                        <a class="shot-link" href="assets/Sem13/s13_ind_03_serializers_links.jpg" target="_blank" rel="noopener"><img src="assets/Sem13/s13_ind_03_serializers_links.jpg" alt="HyperlinkedModelSerializer con bloque _links dinámico: un pedido pendiente muestra enlaces pagar y cancelar; uno entregado no muestra ninguno." loading="lazy" /></a>
+                        <figcaption><code>HyperlinkedModelSerializer</code> con bloque <code>_links</code> HATEOAS dinámico.</figcaption>
+                      </figure></li>
+                      <li><figure class="shot-card">
+                        <a class="shot-link" href="assets/Sem13/s13_ind_04_pedido_transaccional.jpg" target="_blank" rel="noopener"><img src="assets/Sem13/s13_ind_04_pedido_transaccional.jpg" alt="PedidoSerializer.create() con @transaction.atomic y select_for_update() para evitar condición de carrera en la venta del último lote." loading="lazy" /></a>
+                        <figcaption><code>PedidoSerializer.create()</code> transaccional con <code>select_for_update()</code>.</figcaption>
+                      </figure></li>
+                      <li><figure class="shot-card">
+                        <a class="shot-link" href="assets/Sem13/s13_ind_05_viewsets_router.jpg" target="_blank" rel="noopener"><img src="assets/Sem13/s13_ind_05_viewsets_router.jpg" alt="API root navegable en /api/ generada por DefaultRouter con enlaces a productores, categorías, productos, reseñas y pedidos." loading="lazy" /></a>
+                        <figcaption>API root en <code>/api/</code> generada por <code>DefaultRouter</code> (5 ViewSets).</figcaption>
+                      </figure></li>
+                      <li><figure class="shot-card">
+                        <a class="shot-link" href="assets/Sem13/s13_ind_06_paginacion_filtros.jpg" target="_blank" rel="noopener"><img src="assets/Sem13/s13_ind_06_paginacion_filtros.jpg" alt="PaginacionEstandar con metadatos HATEOAS (count, total_paginas, next, previous) y ProductoFilter con filtro categoria_arbol por SQL recursivo." loading="lazy" /></a>
+                        <figcaption>Paginación con metadatos HATEOAS y <code>ProductoFilter</code> con árbol de categorías.</figcaption>
+                      </figure></li>
+                      <li><figure class="shot-card">
+                        <a class="shot-link" href="assets/Sem13/s13_ind_07_csrf_cors.jpg" target="_blank" rel="noopener"><img src="assets/Sem13/s13_ind_07_csrf_cors.jpg" alt="CsrfView con ensure_csrf_cookie, SesionView con csrf_protect, aviso de rotación de token y settings CORS_ALLOW_HEADERS con x-csrftoken." loading="lazy" /></a>
+                        <figcaption>Endpoints CSRF/sesión y configuración CORS con <code>x-csrftoken</code> explícito.</figcaption>
+                      </figure></li>
+                      <li><figure class="shot-card">
+                        <a class="shot-link" href="assets/Sem13/s13_ind_08_swagger_api_root.jpg" target="_blank" rel="noopener"><img src="assets/Sem13/s13_ind_08_swagger_api_root.jpg" alt="Swagger UI de AgroMantaro en /api/docs/ con el esquema OpenAPI 3 generado por drf-spectacular." loading="lazy" /></a>
+                        <figcaption>Swagger UI en <code>/api/docs/</code> (drf-spectacular).</figcaption>
+                      </figure></li>
+                    </ol>
+                  </div>
+
+                  <div class="subgroup" data-ex="2" data-label="Grupal" data-short="Gr.">
+                    <div class="subgroup-head"><span class="ex-chip">Ejercicio 2</span><span class="ex-title">Grupal — Biblioteca Central UNCP (Caso 1) + TecnoMarket Perú (Caso 2)</span><span class="ex-count">7 capturas</span></div>
+                    <ol class="shots" aria-label="Capturas de la práctica grupal">
+                      <li><figure class="shot-card">
+                        <a class="shot-link" href="assets/Sem13/s13_gr_01_biblioteca_modelos.jpg" target="_blank" rel="noopener"><img src="assets/Sem13/s13_gr_01_biblioteca_modelos.jpg" alt="Modelos Libro (ISBN, estante, piso), Autor, Categoria y Prestamo con multa S/ 2 por día y máximo 5 préstamos activos." loading="lazy" /></a>
+                        <figcaption>Caso 1: modelos <code>Libro</code>, <code>Prestamo</code> con multa y límite de 5 activos.</figcaption>
+                      </figure></li>
+                      <li><figure class="shot-card">
+                        <a class="shot-link" href="assets/Sem13/s13_gr_02_biblioteca_comun.jpg" target="_blank" rel="noopener"><img src="assets/Sem13/s13_gr_02_biblioteca_comun.jpg" alt="Módulo comun: TokenConExpiracion (12 h), BurstRateThrottle, PaginacionEstandar (20 por página), AuditoriaMixin y EsBibliotecarioOAdmin." loading="lazy" /></a>
+                        <figcaption>Caso 1: módulo <code>comun</code> — token con expiración, throttling y auditoría.</figcaption>
+                      </figure></li>
+                      <li><figure class="shot-card">
+                        <a class="shot-link" href="assets/Sem13/s13_gr_03_biblioteca_serializers.jpg" target="_blank" rel="noopener"><img src="assets/Sem13/s13_gr_03_biblioteca_serializers.jpg" alt="LibroSerializer con HyperlinkedIdentityField, AutorSerializer anidado, SlugRelatedField para categoria y campos calculados disponible y ubicacion." loading="lazy" /></a>
+                        <figcaption>Caso 1: <code>LibroSerializer</code> con URL hipervínculada y campos calculados.</figcaption>
+                      </figure></li>
+                      <li><figure class="shot-card">
+                        <a class="shot-link" href="assets/Sem13/s13_gr_04_biblioteca_swagger.jpg" target="_blank" rel="noopener"><img src="assets/Sem13/s13_gr_04_biblioteca_swagger.jpg" alt="Swagger UI de la Biblioteca Central UNCP mostrando los endpoints de libros, préstamos y usuarios." loading="lazy" /></a>
+                        <figcaption>Caso 1: Swagger UI de la API Biblioteca Central UNCP.</figcaption>
+                      </figure></li>
+                      <li><figure class="shot-card">
+                        <a class="shot-link" href="assets/Sem13/s13_gr_05_tecnomarket_modelos.jpg" target="_blank" rel="noopener"><img src="assets/Sem13/s13_gr_05_tecnomarket_modelos.jpg" alt="Modelos TecnoMarket: Producto con SKU, descuento, especificaciones JSON y precio_con_descuento; Orden con numero_seguimiento TM-XXXX y tiempo_estimado_entrega." loading="lazy" /></a>
+                        <figcaption>Caso 2: modelos <code>Producto</code> (SKU, JSON) y <code>Orden</code> (seguimiento TM-XXXX).</figcaption>
+                      </figure></li>
+                      <li><figure class="shot-card">
+                        <a class="shot-link" href="assets/Sem13/s13_gr_06_tecnomarket_views.jpg" target="_blank" rel="noopener"><img src="assets/Sem13/s13_gr_06_tecnomarket_views.jpg" alt="ViewSets de TecnoMarket con filtros por marca, categoria, rango de precio y descuento; OrderViewSet con acciones pagar y cancelar." loading="lazy" /></a>
+                        <figcaption>Caso 2: ViewSets de <code>productos</code> y <code>ordenes</code> con filtros y acciones.</figcaption>
+                      </figure></li>
+                      <li><figure class="shot-card">
+                        <a class="shot-link" href="assets/Sem13/s13_gr_07_grupal_pr.jpg" target="_blank" rel="noopener"><img src="assets/Sem13/s13_gr_07_grupal_pr.jpg" alt="Historial de commits del repositorio grupal: commits de Steven en dev/Huamanlazo-Steven y el Merge pull request #5 hacia main." loading="lazy" /></a>
+                        <figcaption>Historial del repo grupal: commits de <code>dev/Huamanlazo-Steven</code> y merge del PR #5 a <code>main</code>.</figcaption>
+                      </figure></li>
+                    </ol>
+                  </div>
+
+                </div>
+              </dd></div>
+
+              <div class="lab-item span-full"><dt>Código</dt><dd>
+                <ol class="code-files">
+
+                  <li><figure class="code-file">
+                    <figcaption>mercado/models.py — Modelos principales de AgroMantaro (extracto)</figcaption>
+<pre><code class="language-python">class Productor(models.Model):
+    class Region(models.TextChoices):
+        JUNIN        = "junin",        "Junín"
+        HUANCAVELICA = "huancavelica", "Huancavelica"
+        PASCO        = "pasco",        "Pasco"
+        AYACUCHO     = "ayacucho",     "Ayacucho"
+
+    class Certificacion(models.TextChoices):
+        NINGUNA        = "ninguna",       "Sin certificación"
+        ORGANICO_SENASA= "org_senasa",    "Orgánico SENASA"
+        PGS            = "pgs",           "Sistema Participativo de Garantía"
+        COMERCIO_JUSTO = "comercio_justo","Comercio Justo"
+
+    nombre        = models.CharField(max_length=120)
+    slug          = models.SlugField(max_length=150, unique=True, blank=True)
+    region        = models.CharField(max_length=20, choices=Region.choices)
+    certificacion = models.CharField(max_length=20, choices=Certificacion.choices,
+                                     default=Certificacion.NINGUNA)
+
+class Producto(models.Model):
+    class Estado(models.TextChoices):
+        BORRADOR      = "borrador",      "Borrador"
+        ACTIVO        = "activo",        "Activo"
+        AGOTADO       = "agotado",       "Agotado"
+        DESCONTINUADO = "descontinuado", "Descontinuado"
+
+    productor     = models.ForeignKey(Productor, on_delete=models.PROTECT, related_name="productos")
+    precio        = models.DecimalField(max_digits=8, decimal_places=2,
+                        validators=[MinValueValidator(Decimal("0.01"))])
+    es_organico   = models.BooleanField(default=False)
+    fecha_cosecha = models.DateField(null=True, blank=True)
+
+    class Meta:
+        indexes = [
+            models.Index(fields=["estado","categoria"], name="prod_estado_cat_idx"),
+            models.Index(fields=["precio"],             name="prod_precio_idx"),
+            models.Index(fields=["-creado"],            name="prod_creado_idx"),
+        ]
+
+    @property
+    def disponible(self):
+        return self.estado == self.Estado.ACTIVO and self.stock > 0
+
+class Pedido(models.Model):
+    ENVIO_GRATIS_DESDE = Decimal("120.00")
+    COSTO_ENVIO        = Decimal("12.00")
+
+    def cancelar(self):
+        """Cancela y devuelve el stock reservado por cada ítem."""
+        if not self.puede_cancelar():
+            raise ConflictoDeEstado(f"No se puede cancelar en estado '{self.estado}'.")
+        with transaction.atomic():
+            for item in self.items.select_related("producto"):
+                p = item.producto
+                p.stock += item.cantidad
+                if p.estado == Producto.Estado.AGOTADO:
+                    p.estado = Producto.Estado.ACTIVO
+                p.save(update_fields=["stock", "estado", "actualizado"])
+            self.estado = self.Estado.CANCELADO
+            self.save(update_fields=["estado", "actualizado"])</code></pre>
+                  </figure></li>
+
+                  <li><figure class="code-file">
+                    <figcaption>mercado/serializers.py — HATEOAS y escritura transaccional (extracto)</figcaption>
+<pre><code class="language-python">class PedidoSerializer(serializers.HyperlinkedModelSerializer):
+    def get__links(self, obj):
+        req     = self.context.get("request")
+        enlaces = {"self": _link("pedido-detail", req, pk=obj.pk)}
+        if obj.puede_pagar():
+            enlaces["pagar"]    = _link("pedido-pagar",    req, "POST", pk=obj.pk)
+        if obj.puede_cancelar():
+            enlaces["cancelar"] = _link("pedido-cancelar", req, "POST", pk=obj.pk)
+        return enlaces
+
+    @transaction.atomic
+    def create(self, validated_data):
+        items  = validated_data.pop("items")
+        cupon  = validated_data.pop("_cupon", None)
+        # select_for_update: bloquea filas para evitar condición de carrera
+        bloqueados = {
+            p.pk: p for p in Producto.objects.select_for_update().filter(
+                pk__in=[i["producto"].pk for i in items]
+            )
+        }
+        pedido   = Pedido.objects.create(cliente=self.context["request"].user,
+                                         cupon=cupon, **validated_data)
+        subtotal = Decimal("0.00")
+        for item in items:
+            p = bloqueados[item["producto"].pk]
+            ItemPedido.objects.create(pedido=pedido, producto=p,
+                cantidad=item["cantidad"], precio_unitario=p.precio)
+            subtotal += p.precio * item["cantidad"]
+            p.stock  -= item["cantidad"]
+            if p.stock == 0:
+                p.estado = Producto.Estado.AGOTADO
+            p.save(update_fields=["stock", "estado", "actualizado"])
+        descuento  = cupon.descuento_para(subtotal) if cupon else Decimal("0.00")
+        neto       = subtotal - descuento
+        envio      = Decimal("0.00") if neto >= Pedido.ENVIO_GRATIS_DESDE else Pedido.COSTO_ENVIO
+        pedido.subtotal = subtotal; pedido.descuento = descuento
+        pedido.costo_envio = envio; pedido.total = neto + envio
+        pedido.save(update_fields=["subtotal","descuento","costo_envio","total","actualizado"])
+        return pedido</code></pre>
+                  </figure></li>
+
+                  <li><figure class="code-file">
+                    <figcaption>mercado/views.py — ViewSets y acciones @action (extracto)</figcaption>
+<pre><code class="language-python">class ProductoViewSet(viewsets.ModelViewSet):
+    serializer_class   = ProductoSerializer
+    permission_classes = [ProductorDuenoOStaff]
+    filterset_class    = ProductoFilter
+    lookup_field       = "slug"
+    search_fields      = ["nombre", "descripcion", "productor__nombre"]
+    ordering_fields    = ["precio", "creado", "calificacion_promedio"]
+
+    def get_queryset(self):
+        return Producto.objects.select_related("productor","categoria").annotate(
+            calificacion_promedio=Avg("resenas__puntuacion"),
+            num_resenas=Count("resenas", distinct=True),
+        ).filter(~Q(estado=Producto.Estado.BORRADOR))
+
+    @action(detail=True, methods=["get","post"], url_path="resenas",
+            permission_classes=[IsAuthenticatedOrReadOnly])
+    def resenas(self, request, slug=None):
+        producto = self.get_object()
+        if request.method == "POST":
+            ctx = {**self.get_serializer_context(), "producto": producto}
+            s   = ResenaSerializer(data=request.data, context=ctx)
+            s.is_valid(raise_exception=True)
+            s.save(producto=producto, autor=request.user)
+            return Response(s.data, status=status.HTTP_201_CREATED)
+        pagina = self.paginate_queryset(producto.resenas.select_related("autor"))
+        return self.get_paginated_response(
+            ResenaSerializer(pagina, many=True, context=self.get_serializer_context()).data
+        )
+
+class PedidoViewSet(mixins.CreateModelMixin, mixins.ListModelMixin,
+                    mixins.RetrieveModelMixin, viewsets.GenericViewSet):
+    @action(detail=True, methods=["post"])
+    def pagar(self, request, pk=None):
+        return self._transicion("pagar")
+
+    @action(detail=False, methods=["post"], url_path="validar-cupon")
+    def validar_cupon(self, request):
+        entrada = ValidarCuponSerializer(data=request.data)
+        entrada.is_valid(raise_exception=True)
+        cupon, subtotal = entrada.validated_data["cupon"], entrada.validated_data["subtotal"]
+        descuento = cupon.descuento_para(subtotal)
+        return Response({"codigo": cupon.codigo, "porcentaje": cupon.porcentaje,
+                         "descuento": f"{descuento:.2f}",
+                         "subtotal_con_descuento": f"{subtotal - descuento:.2f}"})</code></pre>
+                  </figure></li>
+
+                  <li><figure class="code-file">
+                    <figcaption>mercado/pagination.py + filters.py — Paginación HATEOAS y filtros avanzados</figcaption>
+<pre><code class="language-python"># pagination.py
+class PaginacionEstandar(PageNumberPagination):
+    page_size             = 10
+    page_size_query_param = "page_size"
+    max_page_size         = 50
+
+    def get_paginated_response(self, data):
+        return Response(OrderedDict([
+            ("count",         self.page.paginator.count),
+            ("total_paginas", self.page.paginator.num_pages),
+            ("pagina_actual", self.page.number),
+            ("next",          self.get_next_link()),
+            ("previous",      self.get_previous_link()),
+            ("results",       data),
+        ]))
+
+class PaginacionResenas(LimitOffsetPagination):
+    default_limit = 5
+    max_limit     = 25
+
+# filters.py
+class ProductoFilter(df.FilterSet):
+    categoria_arbol  = df.CharFilter(method="filtrar_arbol")
+    precio_min       = df.NumberFilter(field_name="precio", lookup_expr="gte")
+    precio_max       = df.NumberFilter(field_name="precio", lookup_expr="lte")
+    en_stock         = df.BooleanFilter(method="filtrar_en_stock")
+    calificacion_min = df.NumberFilter(field_name="calificacion_promedio", lookup_expr="gte")
+
+    def filtrar_arbol(self, queryset, nombre, valor):
+        """Incluye la categoría dada y todas sus subcategorías (BFS SQL lazy)."""
+        categoria = Categoria.objects.filter(slug=valor).first()
+        if categoria is None:
+            return queryset.none()
+        return queryset.filter(categoria_id__in=categoria.ids_descendientes())</code></pre>
+                  </figure></li>
+
+                  <li><figure class="code-file">
+                    <figcaption>mercado/seguridad.py — CSRF/sesión para SPA</figcaption>
+<pre><code class="language-python">@method_decorator(ensure_csrf_cookie, name="dispatch")
+class CsrfView(APIView):
+    """Entrega el token CSRF y fija la cookie 'csrftoken'."""
+    authentication_classes = []
+    permission_classes     = [AllowAny]
+
+    def get(self, request):
+        return Response({"csrfToken": get_token(request)})
+
+@method_decorator(csrf_protect, name="dispatch")
+class SesionView(APIView):
+    authentication_classes = [SessionAuthentication]
+    permission_classes     = [AllowAny]
+
+    def post(self, request):
+        datos = CredencialesSerializer(data=request.data)
+        datos.is_valid(raise_exception=True)
+        usuario = authenticate(request, **datos.validated_data)
+        if usuario is None:
+            return Response({"detail": "Credenciales inválidas."},
+                            status=status.HTTP_400_BAD_REQUEST)
+        login(request, usuario)
+        # login() rota el token CSRF: el SPA debe volver a hacer GET /api/csrf/
+        return Response({"autenticado": True, "usuario": usuario.username,
+                         "aviso": "Token CSRF rotado: solicita GET /api/csrf/ otra vez."})
+
+    def delete(self, request):
+        logout(request)
+        return Response(status=status.HTTP_204_NO_CONTENT)</code></pre>
+                  </figure></li>
+
+                  <li><figure class="code-file">
+                    <figcaption>caso1_biblioteca — Libro, Prestamo y LibroSerializer (extracto)</figcaption>
+<pre><code class="language-python"># libros/models.py
+class Libro(models.Model):
+    isbn      = models.CharField(max_length=17, unique=True)
+    titulo    = models.CharField(max_length=250)
+    autor     = models.ForeignKey(Autor, on_delete=models.PROTECT, related_name="libros")
+    stock     = models.PositiveIntegerField(default=0)
+    estante   = models.CharField(max_length=10)
+    piso      = models.PositiveSmallIntegerField(default=1)
+
+    @property
+    def disponible(self):
+        return self.stock > 0
+
+class Prestamo(models.Model):
+    MAX_ACTIVOS   = 5
+    DIAS_PRESTAMO = 14
+    MULTA_POR_DIA = Decimal("2.00")
+
+    @property
+    def dias_atraso(self):
+        fin = self.fecha_devuelto or timezone.localdate()
+        return max((fin - self.fecha_devolucion).days, 0)
+
+    @property
+    def multa(self):
+        return self.MULTA_POR_DIA * self.dias_atraso
+
+# libros/serializers.py
+class LibroSerializer(serializers.ModelSerializer):
+    url      = serializers.HyperlinkedIdentityField(view_name="libro-detail")
+    autor    = AutorSerializer(read_only=True)
+    autor_id = serializers.PrimaryKeyRelatedField(queryset=Autor.objects.all(),
+                                                   source="autor", write_only=True)
+    categoria  = serializers.SlugRelatedField(slug_field="slug",
+                                               queryset=Categoria.objects.all())
+    disponible = serializers.SerializerMethodField()
+    ubicacion  = serializers.SerializerMethodField()
+
+    def get_disponible(self, obj) -> bool:
+        return obj.stock > 0
+
+    def get_ubicacion(self, obj) -> str:
+        return f"Estante {obj.estante} · Piso {obj.piso}"</code></pre>
+                  </figure></li>
+
+                  <li><figure class="code-file">
+                    <figcaption>caso2_tecnomarket — Producto y Orden (extracto)</figcaption>
+<pre><code class="language-python"># productos/models.py
+class Producto(models.Model):
+    sku              = models.CharField(max_length=20, unique=True)
+    precio           = models.DecimalField(max_digits=10, decimal_places=2,
+                           validators=[MinValueValidator(Decimal('0.01'))])
+    descuento        = models.PositiveIntegerField(default=0,
+                           validators=[MaxValueValidator(90)])
+    especificaciones = models.JSONField(default=dict, blank=True)
+
+    @property
+    def precio_con_descuento(self):
+        return (self.precio * (100 - self.descuento) / 100).quantize(Decimal('0.01'))
+
+# ordenes/models.py
+class Orden(models.Model):
+    class MetodoPago(models.TextChoices):
+        CULQI       = 'culqi',       'Culqi'
+        MERCADOPAGO = 'mercadopago', 'MercadoPago'
+        NIUBIZ      = 'niubiz',      'Niubiz'
+
+    numero_seguimiento = models.CharField(max_length=20, blank=True, editable=False)
+
+    def save(self, *args, **kwargs):
+        enviada = self.estado in (self.Estado.ENVIADA, self.Estado.ENTREGADA)
+        if enviada and not self.numero_seguimiento:
+            self.numero_seguimiento = f'TM-{uuid.uuid4().hex[:10].upper()}'
+        super().save(*args, **kwargs)
+
+    @property
+    def tiempo_estimado_entrega(self):
+        desde = (self.fecha_creacion + timedelta(days=3)).date()
+        hasta = (self.fecha_creacion + timedelta(days=5)).date()
+        return {'desde': desde, 'hasta': hasta}</code></pre>
+                  </figure></li>
+
+                </ol>
+              </dd></div>
+
+            </dl>
+          </section>
+
+          <section class="section-block">
+            <h3>3. Reflexión sobre lo aprendido</h3>
+            <div class="reflect-block">
+              <h4>¿Qué aprendí?</h4>
+              <p>Aprendí a construir APIs RESTful completas con Django REST Framework aplicando todas las capas del stack en un solo proyecto coherente: serializers con validación cruzada, ViewSets con acciones personalizadas, paginación con metadatos HATEOAS, filtros SQL lazy y throttling por scope. El concepto que más me marcó fue <strong>HATEOAS</strong>: el bloque <code>_links</code> que cambia según el estado del recurso hace que la API sea descubrible por sí misma, sin que el cliente tenga que conocer las rutas de antemano.</p>
+              <p>En el lado de Spring Boot aprendí que <code>JpaRepository</code> reduce la capa de acceso a datos a casi cero código: los métodos derivados como <code>findByCiuDocente</code> se traducen automáticamente a SQL. Las validaciones con Jakarta Bean Validation (<code>@Email</code>, <code>@Past</code>, <code>@Min</code>) se activan con un solo <code>@Valid</code> en el controlador.</p>
+            </div>
+            <div class="reflect-block">
+              <h4>¿Cómo aprendí?</h4>
+              <p>El aprendizaje más concreto vino de los errores reales del desarrollo: la condición de carrera en la venta del último lote me obligó a entender <code>select_for_update()</code> y las transacciones atómicas a fondo. El problema de CORS/CSRF (el preflight bloqueaba <code>X-CSRFToken</code> porque no estaba en <code>CORS_ALLOW_HEADERS</code>) me enseñó que la seguridad web tiene capas que interactúan entre sí y que un solo header faltante puede silenciar toda la API desde el navegador. También aprendí del repositorio grupal: trabajar en ramas separadas (<code>dev/Huamanlazo-Steven</code>, <code>dev/Gago-Edgar</code>) con Pull Requests obligó a mantener el código limpio y los commits descriptivos antes de integrar a <code>main</code>.</p>
+            </div>
+          </section>
+
+        </article>
+</li>
