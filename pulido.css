@@ -283,6 +283,146 @@ html[data-theme="light"] .service-icon { background: rgba(2,132,199,.1); color: 
 }
 @media (prefers-reduced-motion: reduce) { .terminal { position: static; } }
 
+/* ═══════════════════════════════════════════════════════════════════════════
+   TRAYECTORIA — timeline vertical, tabs mejoradas
+   ═══════════════════════════════════════════════════════════════════════════ */
+
+/* ---------- CV card glassmorphism ---------- */
+.cv-card {
+  backdrop-filter: blur(12px) saturate(1.4);
+  -webkit-backdrop-filter: blur(12px) saturate(1.4);
+}
+html[data-theme="dark"] .cv-card {
+  background: rgba(15, 23, 42, .55);
+  border-color: rgba(56, 189, 248, .1);
+}
+html[data-theme="light"] .cv-card {
+  background: rgba(255, 255, 255, .65);
+  box-shadow: 0 4px 24px rgba(0,0,0,.04), 0 1px 3px rgba(0,0,0,.06);
+}
+
+/* ---------- Timeline vertical en los items ---------- */
+.cv-list {
+  position: relative;
+  padding-left: 1rem;
+}
+.cv-list::before {
+  content: '';
+  position: absolute;
+  left: 1.1rem;
+  top: .5rem;
+  bottom: .5rem;
+  width: 2px;
+  background: linear-gradient(180deg, #38bdf8 0%, #818cf8 50%, #c084fc 100%);
+  opacity: .35;
+  border-radius: 2px;
+}
+.cv-item {
+  position: relative;
+  transition: transform .25s ease, background .25s ease;
+}
+.cv-item:hover {
+  transform: translateX(4px);
+}
+html[data-theme="dark"] .cv-item:hover {
+  background: rgba(56, 189, 248, .05);
+}
+html[data-theme="light"] .cv-item:hover {
+  background: rgba(79, 70, 229, .04);
+}
+
+/* ---------- Ícono del item con glow ---------- */
+.cv-ico {
+  position: relative;
+  z-index: 1;
+  transition: box-shadow .25s ease, transform .25s ease;
+}
+.cv-item:hover .cv-ico {
+  box-shadow: 0 0 12px rgba(56, 189, 248, .3);
+  transform: scale(1.1);
+}
+html[data-theme="light"] .cv-item:hover .cv-ico {
+  box-shadow: 0 0 12px rgba(79, 70, 229, .2);
+}
+
+/* ---------- Tabs mejoradas ---------- */
+.cv-tab {
+  transition: all .25s cubic-bezier(.4,0,.2,1);
+  position: relative;
+}
+.cv-tab:hover {
+  color: var(--terracota, #38bdf8);
+}
+.cv-tab[aria-selected="true"] {
+  box-shadow: 0 2px 12px rgba(56, 189, 248, .2);
+}
+html[data-theme="light"] .cv-tab[aria-selected="true"] {
+  box-shadow: 0 2px 12px rgba(79, 70, 229, .15);
+}
+
+/* ---------- CV when badge ---------- */
+.cv-when {
+  transition: color .2s ease;
+}
+.cv-item:hover .cv-when {
+  color: var(--terracota, #38bdf8);
+}
+
+/* ---------- Area chips hover ---------- */
+.cv-chips span, .area-chip {
+  transition: transform .2s ease, box-shadow .2s ease, border-color .2s ease;
+}
+.cv-chips span:hover, .area-chip:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 4px 12px rgba(56, 189, 248, .15);
+  border-color: rgba(56, 189, 248, .3);
+}
+
+/* ---------- Bento about glassmorphism ---------- */
+.bento-about-container {
+  backdrop-filter: blur(12px) saturate(1.4);
+  -webkit-backdrop-filter: blur(12px) saturate(1.4);
+}
+html[data-theme="dark"] .bento-about-container {
+  background: rgba(15, 23, 42, .55);
+}
+html[data-theme="light"] .bento-about-container {
+  background: rgba(255, 255, 255, .65);
+  box-shadow: 0 4px 24px rgba(0,0,0,.04);
+}
+
+/* ---------- Stat boxes hover ---------- */
+.stat-box {
+  transition: transform .25s ease, box-shadow .25s ease;
+}
+.stat-box:hover {
+  transform: translateY(-3px);
+  box-shadow: 0 8px 24px rgba(56, 189, 248, .12);
+}
+
+/* ---------- Semana links en "En el curso" ---------- */
+.cv-weeks li a {
+  transition: transform .2s ease, background .2s ease;
+}
+.cv-weeks li a:hover {
+  transform: translateX(4px);
+}
+html[data-theme="dark"] .cv-weeks li a:hover {
+  background: rgba(56, 189, 248, .06);
+}
+
+/* ---------- Footer links ---------- */
+.footer-nav a, .footer-social a {
+  transition: color .2s ease, transform .2s ease;
+}
+.footer-nav a:hover {
+  color: var(--terracota, #38bdf8);
+}
+.footer-social a:hover {
+  transform: translateY(-3px);
+  color: var(--terracota, #38bdf8);
+}
+
 /* ---------- Tira de tecnologías: 4 + 4 parejo ---------- */
 .tech-icons-grid { display: grid; grid-template-columns: repeat(4, auto); justify-content: center; gap: .6rem; }
 @media (max-width: 860px) { .tech-icons-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } .tech-pill { justify-content: center; } }
