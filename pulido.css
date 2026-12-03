@@ -3,6 +3,198 @@
    Todo lo de aquí sobreescribe a styles / extras / tema / tech / index / moderno.
    ========================================================================== */
 
+/* ═══════════════════════════════════════════════════════════════════════════
+   EFECTOS MODERNOS — gradientes, glassmorphism, transiciones
+   ═══════════════════════════════════════════════════════════════════════════ */
+
+/* ---------- Gradiente en textos clave ---------- */
+.hero-title .nm,
+.section-title em,
+.reflect-title em {
+  background: linear-gradient(135deg, #38bdf8 0%, #818cf8 50%, #c084fc 100%);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  background-clip: text;
+}
+html[data-theme="light"] .hero-title .nm,
+html[data-theme="light"] .section-title em,
+html[data-theme="light"] .reflect-title em {
+  background: linear-gradient(135deg, #0369a1 0%, #4f46e5 50%, #7c3aed 100%);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  background-clip: text;
+}
+/* El primer .nm ("Steven") va blanco/negro sin gradiente */
+.hero-title .nm:first-child {
+  background: none;
+  -webkit-text-fill-color: var(--text-dark, #fff);
+}
+
+/* ---------- Glassmorphism en tarjetas ---------- */
+.service-card,
+.project-card,
+.badge-float,
+.reflect-weeks > summary,
+.proj-filter,
+.biblio-card {
+  backdrop-filter: blur(12px) saturate(1.4);
+  -webkit-backdrop-filter: blur(12px) saturate(1.4);
+}
+html[data-theme="dark"] .service-card,
+html[data-theme="dark"] .project-card {
+  background: rgba(15, 23, 42, .55);
+  border-color: rgba(56, 189, 248, .1);
+}
+html[data-theme="light"] .service-card,
+html[data-theme="light"] .project-card {
+  background: rgba(255, 255, 255, .65);
+  border-color: rgba(148, 163, 184, .2);
+  box-shadow: 0 4px 24px rgba(0,0,0,.04), 0 1px 3px rgba(0,0,0,.06);
+}
+html[data-theme="dark"] .badge-float {
+  background: rgba(15, 23, 42, .7);
+  border: 1px solid rgba(56, 189, 248, .15);
+}
+
+/* ---------- Borde animado en foto de perfil ---------- */
+.hero-photo-card {
+  position: relative;
+  border-radius: 50%;
+  padding: 4px;
+  background: conic-gradient(from 0deg, #38bdf8, #818cf8, #c084fc, #f472b6, #38bdf8);
+  background-size: 100% 100%;
+  animation: spin-border 4s linear infinite;
+}
+@keyframes spin-border {
+  to { filter: hue-rotate(360deg); }
+}
+.hero-photo-card img {
+  border-radius: 50%;
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+@media (prefers-reduced-motion: reduce) {
+  .hero-photo-card { animation: none; }
+}
+
+/* ---------- Hover mejorado en tarjetas ---------- */
+.service-card,
+.project-card {
+  transition: transform .3s cubic-bezier(.4,0,.2,1), box-shadow .3s cubic-bezier(.4,0,.2,1), border-color .3s ease;
+}
+.service-card:hover,
+.project-card:hover {
+  transform: translateY(-5px);
+  box-shadow: 0 12px 40px rgba(56, 189, 248, .12), 0 4px 12px rgba(0,0,0,.08);
+  border-color: rgba(56, 189, 248, .3);
+}
+html[data-theme="light"] .service-card:hover,
+html[data-theme="light"] .project-card:hover {
+  box-shadow: 0 12px 40px rgba(79, 70, 229, .1), 0 4px 12px rgba(0,0,0,.06);
+  border-color: rgba(79, 70, 229, .25);
+}
+
+/* ---------- Glow sutil en íconos de servicio ---------- */
+.service-icon {
+  transition: box-shadow .3s ease, transform .3s ease;
+}
+.service-card:hover .service-icon {
+  box-shadow: 0 0 20px rgba(56, 189, 248, .3);
+  transform: scale(1.08);
+}
+html[data-theme="light"] .service-card:hover .service-icon {
+  box-shadow: 0 0 20px rgba(79, 70, 229, .2);
+}
+
+/* ---------- Botones con transición suave ---------- */
+.btn {
+  transition: all .25s cubic-bezier(.4,0,.2,1);
+  position: relative;
+  overflow: hidden;
+}
+.btn-black:hover,
+.btn-pill-dark:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 6px 20px rgba(56, 189, 248, .25);
+}
+html[data-theme="light"] .btn-black:hover {
+  box-shadow: 0 6px 20px rgba(79, 70, 229, .2);
+}
+.btn-outline-circle:hover {
+  transform: translateY(-2px);
+  border-color: var(--terracota, #38bdf8);
+}
+
+/* ---------- Tech pills hover ---------- */
+.tech-pill {
+  transition: transform .2s ease, box-shadow .2s ease, border-color .2s ease;
+}
+.tech-pill:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 4px 16px rgba(56, 189, 248, .15);
+  border-color: rgba(56, 189, 248, .3);
+}
+
+/* ---------- Navbar glassmorphism ---------- */
+.site-header {
+  backdrop-filter: blur(16px) saturate(1.6);
+  -webkit-backdrop-filter: blur(16px) saturate(1.6);
+}
+html[data-theme="dark"] .site-header {
+  background: rgba(2, 6, 23, .75) !important;
+  border-bottom: 1px solid rgba(56, 189, 248, .08);
+}
+html[data-theme="light"] .site-header {
+  background: rgba(255, 255, 255, .8) !important;
+  border-bottom: 1px solid rgba(148, 163, 184, .15);
+}
+
+/* ---------- Project featured glow ---------- */
+.project-featured {
+  position: relative;
+}
+html[data-theme="dark"] .project-featured::before {
+  content: '';
+  position: absolute;
+  inset: -1px;
+  border-radius: inherit;
+  padding: 1px;
+  background: linear-gradient(135deg, rgba(56,189,248,.25), rgba(129,140,248,.2), rgba(192,132,252,.15));
+  -webkit-mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
+  -webkit-mask-composite: xor;
+  mask-composite: exclude;
+  pointer-events: none;
+}
+
+/* ---------- Progress grid: glow en semanas completas ---------- */
+html[data-theme="dark"] .week-link.is-done {
+  box-shadow: 0 0 8px rgba(56, 189, 248, .15);
+}
+html[data-theme="dark"] .week-link.is-done:hover {
+  box-shadow: 0 0 16px rgba(56, 189, 248, .3);
+  border-color: #38bdf8;
+}
+
+/* ---------- Toast terminal glassmorphism ---------- */
+.dev-toast {
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+}
+
+/* ---------- Scroll suave global ---------- */
+html { scroll-behavior: smooth; }
+
+/* ---------- Selección con acento ---------- */
+::selection {
+  background: rgba(56, 189, 248, .25);
+  color: inherit;
+}
+html[data-theme="light"] ::selection {
+  background: rgba(79, 70, 229, .2);
+}
+
 /* ---------- Iconos SVG (reemplazan a los emojis) ---------- */
 .ico { width: 1.15em; height: 1.15em; flex-shrink: 0; vertical-align: -0.2em; }
 .stat-icon .ico, .cv-ico .ico, .arch-ico .ico { width: 20px; height: 20px; }
