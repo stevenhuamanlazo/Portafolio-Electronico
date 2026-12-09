@@ -1,0 +1,499 @@
+<!-- Semana 14: se carga automáticamente en cuaderno.html (cuaderno/js/cargar.js) -->
+<li class="week-card" id="semana-14">
+        <div class="week-marker" aria-hidden="true">14</div>
+        <article class="card-body">
+          <header class="card-header">
+            <span class="week-label">REGISTRO SEMANAL</span>
+            <h2>Semana 14</h2>
+          </header>
+
+          <section class="section-block">
+            <h3>1. Descripción de temas aprendidos con mis propias palabras</h3>
+            <div class="entry">
+
+              <details class="topic" open>
+                <summary>Contenedores con Docker: multi-stage build, usuario no-root y health checks</summary>
+                <div class="topic-body">
+                  <p>Un <strong>Dockerfile multi-stage</strong> separa la etapa de compilación de la etapa final: en <code>builder</code> se instalan las dependencias con <code>pip wheel</code> (o <code>pip install --prefix=/install</code>) y en la etapa <code>runtime</code> solo se copian los artefactos ya resueltos. Esto evita arrastrar compiladores y caché de pip a la imagen final, reduciendo su tamaño.</p>
+                  <div class="table-wrap"><table><thead><tr><th>Práctica</th><th>Decisión</th><th>Por qué</th></tr></thead><tbody>
+                    <tr><td>Usuario</td><td><code>RUN groupadd --system app &amp;&amp; useradd --system --gid app</code> / <code>useradd -m -u 10001 appuser</code></td><td>Un proceso que corre como <code>root</code> dentro del contenedor puede escapar con mayor facilidad si hay una vulnerabilidad en la app; <code>USER app</code> limita el daño</td></tr>
+                    <tr><td>Caché de capas</td><td>Copiar primero <code>requirements.txt</code> e instalar, y recién después <code>COPY . .</code></td><td>Docker invalida la caché desde la primera línea que cambia; si el código cambia pero las dependencias no, la capa de <code>pip install</code> se reutiliza</td></tr>
+                    <tr><td><code>HEALTHCHECK</code></td><td><code>CMD python -c "urllib.request.urlopen('http://localhost:8000/health/')"</code></td><td>Docker marca el contenedor como <code>healthy</code>/<code>unhealthy</code> sin depender de un proceso externo; <code>depends_on: condition: service_healthy</code> lo usa para ordenar el arranque</td></tr>
+                    <tr><td>Servidor</td><td><code>gunicorn</code> en vez de <code>runserver</code></td><td><code>runserver</code> es de un solo hilo y no está pensado para producción; gunicorn admite <code>--workers</code> y <code>--graceful-timeout</code></td></tr>
+                  </tbody></table></div>
+                  <p>El endpoint <code>/health/</code> no es solo un <code>200 OK</code> fijo: ejecuta <code>SELECT 1</code> contra la base de datos y responde <code>503</code> si falla, de modo que el <code>HEALTHCHECK</code> y las sondas de Kubernetes reflejan el estado real del servicio, no solo que el proceso siga vivo.</p>
+                </div>
+              </details>
+
+              <details class="topic">
+                <summary>Docker Compose: orquestación, redes y variables segregadas</summary>
+                <div class="topic-body">
+                  <p>Docker Compose describe varios contenedores como un solo sistema. Los puntos clave de la práctica:</p>
+                  <ul>
+                    <li><strong>Redes separadas:</strong> una red <code>frontend</code> (expuesta) y una <code>backend</code> marcada <code>internal: true</code>, de modo que la base de datos no es alcanzable desde fuera del host aunque el contenedor <code>web</code> sí la vea por nombre de servicio (<code>db:5432</code>).</li>
+                    <li><strong>Variables de entorno segregadas:</strong> un archivo <code>.env</code> (ignorado por Git) con las credenciales reales y un <code>.env.example</code> versionado como plantilla; nunca se hardcodean contraseñas en el <code>docker-compose.yml</code>.</li>
+                    <li><strong>Dependencias con condición:</strong> <code>depends_on: db: condition: service_healthy</code> hace que <code>web</code> espere a que <code>pg_isready</code> confirme que PostgreSQL ya acepta conexiones, no solo a que el contenedor exista.</li>
+                    <li><strong>Límites de recursos y logs:</strong> <code>mem_limit</code>, <code>cpus</code> y una política de logging <code>json-file</code> con rotación (<code>max-size</code>, <code>max-file</code>) para que los logs no crezcan sin control.</li>
+                  </ul>
+                </div>
+              </details>
+
+              <details class="topic">
+                <summary>Microservicios: una base de datos por servicio y JWT entre ellos</summary>
+                <div class="topic-body">
+                  <p>La práctica grupal <strong>SecurityWanka</strong> implementa dos servicios Django independientes: <code>auth-service</code> (emite tokens) y <code>catalog-service</code> (valida tokens y sirve datos). Cada uno tiene su propia base PostgreSQL, su propio esquema y sus propias migraciones: no hay <em>joins</em> cruzados ni modelos compartidos.</p>
+                  <div class="table-wrap"><table><thead><tr><th>Concepto</th><th>Implementación en SecurityWanka</th></tr></thead><tbody>
+                    <tr><td>Emisión de JWT</td><td><code>auth-service</code> firma el token con <code>HS256</code> e incluye <code>user_id</code>, <code>scope</code>, <code>iss</code> y <code>exp</code> (1 hora de vigencia)</td></tr>
+                    <tr><td>Validación</td><td><code>catalog-service</code> valida el token <strong>localmente</strong> con el mismo secreto compartido (sin llamar de vuelta a <code>auth-service</code> en cada petición), comprobando <code>iss</code>, <code>exp</code> y el <code>scope</code> necesario según el método HTTP</td></tr>
+                    <tr><td>Comunicación entre servicios</td><td><code>catalog-service</code> sí llama a <code>auth-service</code> para su propio <code>/health/</code>, con <code>requests.Session</code>, reintentos con backoff (<code>Retry</code> de urllib3) y <code>X-Request-ID</code> para trazabilidad</td></tr>
+                    <tr><td>Límite de peticiones</td><td>Un middleware propio (<code>LimiteMiddleware</code>) cuenta peticiones por usuario en una ventana de 60 s y responde <code>429</code> con cabecera <code>Retry-After</code> al superar el máximo</td></tr>
+                  </tbody></table></div>
+                  <p>Esto responde directamente a la pregunta de la reflexión: un monolito tiene sentido cuando el equipo y el dominio son pequeños; separar <code>auth</code> y <code>catálogo</code> se justifica aquí porque son responsabilidades distintas (identidad vs. datos de negocio) y porque el catálogo necesita poder escalar aparte si varios analistas consultan vulnerabilidades a la vez durante un incidente.</p>
+                </div>
+              </details>
+
+              <details class="topic">
+                <summary>Kubernetes básico: Deployment, Service, Ingress, ConfigMap/Secret y probes</summary>
+                <div class="topic-body">
+                  <p>Kubernetes es declarativo: se describe el estado deseado en manifests YAML y el <em>control plane</em> se encarga de alcanzarlo.</p>
+                  <div class="table-wrap"><table><thead><tr><th>Recurso</th><th>Rol</th></tr></thead><tbody>
+                    <tr><td><code>Deployment</code></td><td>Gestiona las réplicas de un pod y el <em>rollout</em>; <code>strategy.rollingUpdate</code> con <code>maxSurge: 1, maxUnavailable: 0</code> asegura que nunca haya menos pods disponibles que antes de actualizar</td></tr>
+                    <tr><td><code>Service</code></td><td>Expone un <code>ClusterIP</code> estable con DNS interno (<code>catalog-service</code> resuelve dentro del clúster) aunque los pods detrás cambien de IP al reiniciarse</td></tr>
+                    <tr><td><code>Ingress</code></td><td>Enruta tráfico externo por nombre de host (<code>auth.securitywanka.local</code>, <code>catalogo.securitywanka.local</code>) hacia el <code>Service</code> correcto</td></tr>
+                    <tr><td><code>ConfigMap</code> / <code>Secret</code></td><td>Inyectan configuración (hosts permitidos, orígenes CORS) y credenciales (URL de base de datos, <code>JWT_SECRET</code>) sin reconstruir la imagen</td></tr>
+                    <tr><td><code>readinessProbe</code> / <code>livenessProbe</code></td><td>La primera decide si el pod entra al <code>Service</code> (deja de recibir tráfico si falla); la segunda reinicia el contenedor si queda colgado</td></tr>
+                  </tbody></table></div>
+                  <p>Si se omite el <code>readinessProbe</code>, Kubernetes envía tráfico al pod apenas el contenedor arranca, aunque Django o la conexión a PostgreSQL todavía no estén listas: las primeras peticiones fallan con <code>502</code>/<code>503</code>. Durante un escalado (<code>kubectl scale --replicas=3</code>) los pods nuevos se suman mientras los anteriores siguen atendiendo; el <code>Service</code> solo los agrega al balanceo cuando pasan el <code>readinessProbe</code>, por eso el escalado no genera <em>downtime</em>.</p>
+                </div>
+              </details>
+
+            </div>
+          </section>
+
+          <section class="section-block">
+            <h3>2. Ejercicios de laboratorio - Resultados</h3>
+            <dl class="lab-grid">
+
+              <div class="lab-item span-full"><dt>Ejercicio</dt><dd>
+                <p><strong>Ejercicio individual — TechStock:</strong> microservicio de inventario con Django 5.2 + DRF, contenerizado con Docker y Docker Compose. Modelos <code>Category</code>, <code>Product</code> (SKU, precio, stock) y <code>StockMovement</code> (entradas/salidas). Incluye endpoint <code>/health/</code> que verifica la base de datos, panel web de control de inventario, documentación Swagger en <code>/api/docs/</code>, exportación a CSV y un balanceador Nginx delante de dos réplicas de Gunicorn.</p>
+                <p><strong>Ejercicio grupal — SecurityWanka</strong> (con Gago Uribe Edgar Robert): ecosistema de dos microservicios Django — <code>auth-service</code> (autenticación con JWT) y <code>catalog-service</code> (directorio de vulnerabilidades/CVE) — cada uno con su propia base PostgreSQL, desplegado con Docker Compose para desarrollo y con manifests de Kubernetes (Deployment, Service, Ingress, ConfigMap, Secret) en Minikube para producción local.</p>
+              </dd></div>
+
+              <div class="lab-item span-full"><dt>Procedimiento</dt><dd>
+                <ol>
+                  <li><strong>TechStock — Paso 1:</strong> proyecto <code>product_service</code> con la app <code>api</code>: modelos <code>Category</code>/<code>Product</code>/<code>StockMovement</code>, serializers y <code>ModelViewSet</code> verificados con <code>runserver</code>.</li>
+                  <li><strong>TechStock — Paso 2:</strong> <code>Dockerfile</code> multi-stage (<code>builder</code> + <code>runtime</code>) sobre <code>python:3.11-slim</code>, usuario de sistema <code>app</code> sin privilegios, <code>HEALTHCHECK</code> propio y <code>CMD ["gunicorn", ...]</code>.</li>
+                  <li><strong>TechStock — Paso 3:</strong> <code>docker-compose.yml</code> con servicios <code>web</code> (2 réplicas), <code>db</code> (PostgreSQL 15 con <code>healthcheck</code> vía <code>pg_isready</code>) y <code>nginx</code> como balanceador; redes <code>frontend</code>/<code>backend</code> (esta última <code>internal</code>), volumen persistente para la base y límites de memoria/CPU por contenedor.</li>
+                  <li><strong>TechStock — Paso 4:</strong> endpoint <code>/health/</code> validado apagando y reiniciando el contenedor <code>db</code> para confirmar el cambio real de <code>200</code> a <code>503</code> y de vuelta a <code>200</code>.</li>
+                  <li><strong>TechStock — Paso 5:</strong> despliegue con <code>docker compose up --build -d</code>, escalado manual a dos réplicas de <code>web</code>, medición con <code>docker stats</code> y <code>docker compose logs</code>, pruebas con Postman y verificación del <code>X-Upstream</code> que agrega Nginx para identificar qué réplica respondió.</li>
+                  <li><strong>SecurityWanka — Arquitectura:</strong> dos proyectos Django independientes con <code>authdb</code> y <code>catalogdb</code> separadas; variables de entorno segregadas por servicio (<code>AUTH_*</code>, <code>CATALOG_*</code>) y migraciones + datos semilla propios de cada uno.</li>
+                  <li><strong>SecurityWanka — Contenedores:</strong> <code>Dockerfile</code> multi-stage con usuario <code>appuser</code> (UID 10001) para ambos servicios; <code>docker compose up -d --build</code> levanta las 4 piezas (2 apps + 2 bases) en estado <code>healthy</code>.</li>
+                  <li><strong>SecurityWanka — Seguridad:</strong> <code>auth-service</code> emite JWT con <code>scope</code> y expiración de 1 hora; <code>catalog-service</code> lo valida con <code>JWTAuthMiddleware</code>, añade <code>IdSolicitudMiddleware</code> (trazas con <code>X-Request-ID</code>) y <code>LimiteMiddleware</code> (límite de peticiones con <code>429</code>).</li>
+                  <li><strong>SecurityWanka — Kubernetes:</strong> <code>minikube start</code>, <code>ingress</code> habilitado, imágenes cargadas con <code>minikube image load</code>, <code>kubectl apply -f k8s/</code> y verificación con <code>kubectl get pods,svc,ingress</code>; escalado con <code>kubectl scale --replicas=3</code> sin caída de servicio.</li>
+                  <li><strong>SecurityWanka — Frontend y cliente:</strong> páginas de inicio, login, panel de exposición (resumen de CVEs por severidad) y estado en vivo de los <code>/health/</code>; script cliente en Python que autentica, consulta el catálogo y maneja <code>401</code>/<code>429</code>/<code>503</code> con reintentos.</li>
+                  <li>Trabajo colaborativo en ramas <code>dev/Edgar-Gago</code> y <code>dev/Steven-Huamanlazo</code> integradas a <code>main</code> mediante Pull Requests.</li>
+                </ol>
+              </dd></div>
+
+              <div class="lab-item span-full"><dt>Resultado</dt><dd>
+                <p><strong>TechStock:</strong> panel de inventario operativo (5 productos, 75 unidades, valor S/ 69,609.20), API documentada en Swagger, <code>/health/</code> reflejando el estado real de PostgreSQL (200 ↔ 503 al apagar/reiniciar la base), dos réplicas de Gunicorn detrás de Nginx respondiendo con <code>X-Upstream</code> distinto en cada petición, y exportación del inventario a CSV compatible con Excel.</p>
+                <p><strong>SecurityWanka:</strong> catálogo de 19 vulnerabilidades funcionando con autenticación JWT real (<code>401</code> sin token, <code>403</code> con token inválido, <code>429</code> al exceder el límite), despliegue en Minikube con <code>auth-deploy</code> y <code>catalog-deploy</code> en 3/3 réplicas tras el escalado, <code>Ingress</code> enrutando por host, métricas Prometheus expuestas en <code>/metrics</code> y panel web con el estado en vivo de ambos <code>/health/</code>.</p>
+              </dd></div>
+
+              <div class="lab-item span-full"><dt>Observaciones</dt><dd>
+                <p>En TechStock, la primera versión de Docker Compose fallaba con <code>WSL</code>: Docker Desktop no lograba conectar con el motor. Se resolvió con <code>wsl --install --no-distribution</code> y reiniciando el equipo antes de volver a abrir Docker Desktop.</p>
+                <p>En SecurityWanka, el middleware de JWT (<code>catalog-service/catalog/middleware.py</code>) exige explícitamente <code>iss</code>, <code>exp</code> y <code>user_id</code> en el token (<code>options={"require": [...]}</code>); sin esa validación estricta, un token manipulado sin fecha de expiración pasaría la verificación de firma igualmente. El límite de peticiones (<code>LimiteMiddleware</code>) usa una ventana deslizante en memoria con <code>deque</code> por usuario, con un candado (<code>threading.Lock</code>) para que sea seguro entre hilos de Gunicorn.</p>
+                <p>El escalado en Kubernetes confirmó en la práctica lo que dice la teoría: al apagar el pod de <code>auth-db</code>, el <code>Service</code> de <code>auth-service</code> siguió existiendo pero las peticiones devolvían <code>503 Service Temporarily Unavailable</code> hasta que el pod de base de datos volvió a estar <code>Running</code>, y el <code>readinessProbe</code> evitó que Kubernetes enviara tráfico a los pods de <code>auth-deploy</code> mientras no podían alcanzar su base.</p>
+                <div class="table-wrap"><table><caption>Repositorios de la semana 14</caption><thead><tr><th>Práctica</th><th>Repositorio</th></tr></thead><tbody>
+                  <tr><td>Individual — TechStock (control de inventario)</td><td><a href="https://github.com/stevenhuamanlazo/sem14-daw-techstock" target="_blank" rel="noopener">stevenhuamanlazo/sem14-daw-techstock</a></td></tr>
+                  <tr><td>Grupal — SecurityWanka (Auth + Catálogo de vulnerabilidades)</td><td><a href="https://github.com/E5gar/GuiaPracticaGrupalSemana14" target="_blank" rel="noopener">E5gar/GuiaPracticaGrupalSemana14</a></td></tr>
+                </tbody></table></div>
+              </dd></div>
+
+              <div class="lab-item span-full"><dt>Evidencia</dt><dd>
+                <ul>
+                  <li>Repositorio individual: <a href="https://github.com/stevenhuamanlazo/sem14-daw-techstock" target="_blank" rel="noopener">github.com/stevenhuamanlazo/sem14-daw-techstock</a></li>
+                  <li>Repositorio grupal: <a href="https://github.com/E5gar/GuiaPracticaGrupalSemana14" target="_blank" rel="noopener">github.com/E5gar/GuiaPracticaGrupalSemana14</a></li>
+                  <li>Práctica individual (PDF): <a href="assets/Sem14/Guia_Practica_Individual_Semana14.pdf" target="_blank" rel="noopener">TechStock — Guía práctica</a></li>
+                  <li>Práctica grupal (PDF): <a href="assets/Sem14/Guia_Practica_Grupal_Semana14.pdf" target="_blank" rel="noopener">Práctica Grupal — SecurityWanka</a></li>
+                </ul>
+              </dd></div>
+
+              <div class="lab-item span-full"><dt>Captura</dt><dd>
+                <div class="subgroups" data-default="all" data-label="Filtrar capturas por ejercicio">
+
+                  <div class="subgroup" data-ex="1" data-label="Individual" data-short="Ind.">
+                    <div class="subgroup-head"><span class="ex-chip">Individual</span><span class="ex-title">TechStock — Docker, Docker Compose y despliegue local</span><span class="ex-count">8 capturas</span></div>
+                    <ol class="shots" aria-label="Capturas de la práctica individual TechStock">
+                      <li><figure class="shot-card">
+                        <a class="shot-link" href="assets/Sem14/s14_ind_01_estructura_runserver.jpg" target="_blank" rel="noopener"><img src="assets/Sem14/s14_ind_01_estructura_runserver.jpg" alt="Estructura del proyecto product_service con la app api, y el terminal mostrando manage.py migrate, seed_data y runserver." loading="lazy" /></a>
+                        <figcaption>Paso 1: estructura del proyecto Django y <code>runserver</code> activo.</figcaption>
+                      </figure></li>
+                      <li><figure class="shot-card">
+                        <a class="shot-link" href="assets/Sem14/s14_ind_02_api_products_drf.jpg" target="_blank" rel="noopener"><img src="assets/Sem14/s14_ind_02_api_products_drf.jpg" alt="GET /api/products en el navegador: Django REST Framework muestra el listado paginado de productos con respuesta HTTP 200." loading="lazy" /></a>
+                        <figcaption>API navegable de DRF: <code>GET /api/products/</code> (200 OK).</figcaption>
+                      </figure></li>
+                      <li><figure class="shot-card">
+                        <a class="shot-link" href="assets/Sem14/s14_ind_03_dockerfile_multistage.jpg" target="_blank" rel="noopener"><img src="assets/Sem14/s14_ind_03_dockerfile_multistage.jpg" alt="Dockerfile con etapa builder (pip wheel) y etapa runtime con usuario app sin privilegios, HEALTHCHECK y CMD gunicorn." loading="lazy" /></a>
+                        <figcaption>Paso 2: <code>Dockerfile</code> multi-stage con usuario no-root y <code>HEALTHCHECK</code>.</figcaption>
+                      </figure></li>
+                      <li><figure class="shot-card">
+                        <a class="shot-link" href="assets/Sem14/s14_ind_04_compose_healthy.jpg" target="_blank" rel="noopener"><img src="assets/Sem14/s14_ind_04_compose_healthy.jpg" alt="docker-compose.yml con servicios web y db, y docker compose ps mostrando ambos contenedores en estado healthy." loading="lazy" /></a>
+                        <figcaption>Paso 3: <code>docker-compose.yml</code> y servicios <code>web</code>/<code>db</code> en estado <code>healthy</code>.</figcaption>
+                      </figure></li>
+                      <li><figure class="shot-card">
+                        <a class="shot-link" href="assets/Sem14/s14_ind_05_health_recuperado.jpg" target="_blank" rel="noopener"><img src="assets/Sem14/s14_ind_05_health_recuperado.jpg" alt="Terminal mostrando HTTP 200 OK en /health/ tras reiniciar el contenedor de la base de datos." loading="lazy" /></a>
+                        <figcaption>Paso 4: <code>/health/</code> vuelve a <code>200 OK</code> tras reiniciar la base de datos.</figcaption>
+                      </figure></li>
+                      <li><figure class="shot-card">
+                        <a class="shot-link" href="assets/Sem14/s14_ind_06_escalado_stats.jpg" target="_blank" rel="noopener"><img src="assets/Sem14/s14_ind_06_escalado_stats.jpg" alt="docker stats mostrando dos réplicas web-1 y web-2 además del contenedor db, con su consumo de CPU y memoria." loading="lazy" /></a>
+                        <figcaption>Paso 5: escalado a dos réplicas y consumo de recursos con <code>docker stats</code>.</figcaption>
+                      </figure></li>
+                      <li><figure class="shot-card">
+                        <a class="shot-link" href="assets/Sem14/s14_ind_07_swagger.jpg" target="_blank" rel="noopener"><img src="assets/Sem14/s14_ind_07_swagger.jpg" alt="Documentación Swagger de TechStock API con los endpoints de categories bajo el esquema OpenAPI 3.0." loading="lazy" /></a>
+                        <figcaption>Documentación interactiva Swagger en <code>/api/docs/</code>.</figcaption>
+                      </figure></li>
+                      <li><figure class="shot-card">
+                        <a class="shot-link" href="assets/Sem14/s14_ind_08_panel_inventario.jpg" target="_blank" rel="noopener"><img src="assets/Sem14/s14_ind_08_panel_inventario.jpg" alt="Panel web de TechStock con el control de inventario: 5 productos, 75 unidades, valor S/ 69,609.20 y un producto con stock bajo." loading="lazy" /></a>
+                        <figcaption>Panel de control de inventario servido desde el contenedor.</figcaption>
+                      </figure></li>
+                    </ol>
+                  </div>
+
+                  <div class="subgroup" data-ex="2" data-label="Grupal" data-short="Gr.">
+                    <div class="subgroup-head"><span class="ex-chip">Grupal</span><span class="ex-title">SecurityWanka — Microservicios, JWT y Kubernetes</span><span class="ex-count">8 capturas</span></div>
+                    <ol class="shots" aria-label="Capturas de la práctica grupal SecurityWanka">
+                      <li><figure class="shot-card">
+                        <a class="shot-link" href="assets/Sem14/s14_gr_01_dockerfile_nonroot.jpg" target="_blank" rel="noopener"><img src="assets/Sem14/s14_gr_01_dockerfile_nonroot.jpg" alt="Dockerfile de auth-service: etapa builder con pip install --prefix, etapa final con useradd -u 10001 appuser y EXPOSE 8000." loading="lazy" /></a>
+                        <figcaption><code>Dockerfile</code> multi-stage de <code>auth-service</code> con usuario sin privilegios (UID 10001).</figcaption>
+                      </figure></li>
+                      <li><figure class="shot-card">
+                        <a class="shot-link" href="assets/Sem14/s14_gr_02_compose_ps_healthy.jpg" target="_blank" rel="noopener"><img src="assets/Sem14/s14_gr_02_compose_ps_healthy.jpg" alt="docker compose ps mostrando auth-db y catalog-db en estado Up y healthy, cada uno con su propio volumen PostgreSQL." loading="lazy" /></a>
+                        <figcaption><code>auth-db</code> y <code>catalog-db</code> en estado <code>healthy</code>: una base por servicio.</figcaption>
+                      </figure></li>
+                      <li><figure class="shot-card">
+                        <a class="shot-link" href="assets/Sem14/s14_gr_03_k8s_pods_svc_pvc.jpg" target="_blank" rel="noopener"><img src="assets/Sem14/s14_gr_03_k8s_pods_svc_pvc.jpg" alt="kubectl get pods, services y persistentvolumeclaims mostrando auth-db, catalog-db y sus Services ClusterIP con volúmenes Bound." loading="lazy" /></a>
+                        <figcaption>Kubernetes: pods, <code>Service</code> y <code>PersistentVolumeClaim</code> de ambas bases.</figcaption>
+                      </figure></li>
+                      <li><figure class="shot-card">
+                        <a class="shot-link" href="assets/Sem14/s14_gr_04_escalado_3_replicas.jpg" target="_blank" rel="noopener"><img src="assets/Sem14/s14_gr_04_escalado_3_replicas.jpg" alt="kubectl scale --replicas=3 para auth-deploy y catalog-deploy, con el rollout completado y 3/3 pods Running sin downtime." loading="lazy" /></a>
+                        <figcaption><code>kubectl scale --replicas=3</code>: rollout a 3/3 réplicas sin caída de servicio.</figcaption>
+                      </figure></li>
+                      <li><figure class="shot-card">
+                        <a class="shot-link" href="assets/Sem14/s14_gr_05_health_401_metricas.jpg" target="_blank" rel="noopener"><img src="assets/Sem14/s14_gr_05_health_401_metricas.jpg" alt="Respuesta JSON de /health/ (healthy, db connected), error 401 Token ausente de catalog-service, y métricas Prometheus catalogo_vulnerabilidades_pendientes por severidad." loading="lazy" /></a>
+                        <figcaption><code>/health/</code>, error <code>401</code> sin token y métricas Prometheus del catálogo.</figcaption>
+                      </figure></li>
+                      <li><figure class="shot-card">
+                        <a class="shot-link" href="assets/Sem14/s14_gr_06_login_securitywanka.jpg" target="_blank" rel="noopener"><img src="assets/Sem14/s14_gr_06_login_securitywanka.jpg" alt="Pantalla de acceso de SecurityWanka con usuario analista y campo de clave, y panel lateral de traza de peticiones." loading="lazy" /></a>
+                        <figcaption>Frontend: pantalla de acceso de analistas de SecurityWanka.</figcaption>
+                      </figure></li>
+                      <li><figure class="shot-card">
+                        <a class="shot-link" href="assets/Sem14/s14_gr_07_dashboard_exposicion.jpg" target="_blank" rel="noopener"><img src="assets/Sem14/s14_gr_07_dashboard_exposicion.jpg" alt="Panel de exposición con 11 vulnerabilidades pendientes de 19 registradas, 4 críticas sin cerrar, 5 en mitigación y la cola de cierre prioritaria por CVE." loading="lazy" /></a>
+                        <figcaption>Panel de exposición: vulnerabilidades pendientes por severidad y cola de cierre.</figcaption>
+                      </figure></li>
+                      <li><figure class="shot-card">
+                        <a class="shot-link" href="assets/Sem14/s14_gr_08_estado_servicios.jpg" target="_blank" rel="noopener"><img src="assets/Sem14/s14_gr_08_estado_servicios.jpg" alt="Página de estado con la respuesta en vivo de /health/ de auth-service (db connected) y catalog-service (db connected, auth reachable)." loading="lazy" /></a>
+                        <figcaption>Estado en vivo de ambos <code>/health/</code> consumido desde el frontend.</figcaption>
+                      </figure></li>
+                    </ol>
+                  </div>
+
+                </div>
+              </dd></div>
+
+              <div class="lab-item span-full"><dt>Código</dt><dd>
+                <ol class="code-files">
+
+                  <li><figure class="code-file">
+                    <figcaption>Dockerfile — TechStock: multi-stage, usuario no-root y HEALTHCHECK</figcaption>
+<pre><code class="language-dockerfile"># Etapa 1: compilar dependencias
+FROM python:3.11-slim AS builder
+WORKDIR /app
+COPY requirements.txt .
+RUN pip wheel --no-cache-dir --wheel-dir /wheels -r requirements.txt
+
+# Etapa 2: imagen final
+FROM python:3.11-slim AS runtime
+ENV PYTHONDONTWRITEBYTECODE=1 PYTHONUNBUFFERED=1
+WORKDIR /app
+RUN groupadd --system app && useradd --system --gid app --no-create-home app
+COPY requirements.txt .
+RUN --mount=type=bind,from=builder,source=/wheels,target=/wheels \
+    pip install --no-cache-dir --no-index --find-links=/wheels -r requirements.txt
+COPY --chown=app:app . .
+RUN python manage.py collectstatic --noinput
+USER app
+EXPOSE 8000
+HEALTHCHECK --interval=30s --timeout=5s --start-period=20s --retries=3 \
+    CMD ["python", "-c", "import urllib.request; urllib.request.urlopen('http://localhost:8000/health/', timeout=4)"]
+CMD ["gunicorn", "--bind", "0.0.0.0:8000", "--workers", "2",
+     "--graceful-timeout", "30", "--access-logfile", "-", "product_service.wsgi:application"]</code></pre>
+                  </figure></li>
+
+                  <li><figure class="code-file">
+                    <figcaption>api/health.py + docker-compose.yml — Health check real y redes segregadas</figcaption>
+<pre><code class="language-python"># api/health.py
+def health(request):
+    try:
+        with connection.cursor() as cursor:
+            cursor.execute("SELECT 1")
+            cursor.fetchone()
+    except DatabaseError:
+        logger.exception("Health check: la base de datos no responde")
+        return JsonResponse({"status": "error", "database": "down"}, status=503)
+    return JsonResponse({"status": "ok", "database": "up"})</code></pre>
+<pre><code class="language-yaml"># docker-compose.yml (extracto)
+services:
+  web:
+    build: .
+    env_file: .env
+    expose: ["8000"]
+    deploy: {replicas: 2}
+    depends_on:
+      db: {condition: service_healthy}
+    networks: [frontend, backend]
+    mem_limit: 256m
+    cpus: 0.75
+
+  db:
+    image: postgres:15-alpine
+    environment:
+      POSTGRES_DB: ${DB_NAME}
+      POSTGRES_USER: ${DB_USER}
+      POSTGRES_PASSWORD: ${DB_PASSWORD}
+    volumes: ["postgres_data:/var/lib/postgresql/data"]
+    networks: [backend]
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U $${POSTGRES_USER} -d $${POSTGRES_DB}"]
+      interval: 5s
+      retries: 10
+
+networks:
+  frontend:
+  backend:
+    internal: true   # la base no es alcanzable desde fuera del host</code></pre>
+                  </figure></li>
+
+                  <li><figure class="code-file">
+                    <figcaption>api/views.py — TechStock: ViewSet con export a CSV y resumen valorizado</figcaption>
+<pre><code class="language-python">class ProductViewSet(viewsets.ModelViewSet):
+    queryset = Product.objects.select_related("category")
+    serializer_class = ProductSerializer
+    filter_backends = [filters.SearchFilter, filters.OrderingFilter]
+    search_fields = ["name", "sku", "category__name"]
+
+    @action(detail=False, url_path="low-stock")
+    def low_stock(self, request):
+        products = self.get_queryset().filter(stock__lte=5)
+        page = self.paginate_queryset(products)
+        serializer = self.get_serializer(page, many=True)
+        return self.get_paginated_response(serializer.data)
+
+    @action(detail=False)
+    def export(self, request):
+        response = HttpResponse(content_type="text/csv; charset=utf-8")
+        response["Content-Disposition"] = 'attachment; filename="inventario.csv"'
+        response.write("﻿")
+        writer = csv.writer(response, delimiter=";")
+        writer.writerow(["SKU", "Producto", "Categoria", "Precio", "Stock"])
+
+        def safe(text):
+            # Evita que Excel interprete el texto como formula
+            return "'" + text if text.startswith(("=", "+", "-", "@")) else text
+
+        for p in self.filter_queryset(self.get_queryset()):
+            writer.writerow([safe(p.sku), safe(p.name), safe(p.category.name), p.price, p.stock])
+        return response
+
+    @action(detail=False)
+    def summary(self, request):
+        totals = Product.objects.aggregate(units=Sum("stock"), value=Sum(F("stock") * F("price")))
+        return Response({"total_units": totals["units"] or 0,
+                         "inventory_value": f"{totals['value'] or 0:.2f}"})</code></pre>
+                  </figure></li>
+
+                  <li><figure class="code-file">
+                    <figcaption>auth-service/accounts/views.py — SecurityWanka: login con JWT y métricas</figcaption>
+<pre><code class="language-python">VIGENCIA = datetime.timedelta(hours=1)
+ALCANCE = "catalogo:leer catalogo:escribir"
+ACCESOS = Counter("auth_accesos_total", "Intentos de acceso segun resultado", ["resultado"])
+
+@api_view(["POST"])
+def login(request):
+    usuario = str(request.data.get("usuario", "")).strip()
+    clave = str(request.data.get("clave", ""))
+    analista = Analista.objects.filter(usuario=usuario, activo=True).first()
+    if analista is None:
+        check_password(clave, HASH_RELLENO)   # evita filtrar por tiempo de respuesta si el usuario no existe
+        valido = False
+    else:
+        valido = analista.validar_clave(clave)
+
+    if not valido:
+        ACCESOS.labels("rechazado").inc()
+        return Response({"error": "Credenciales incorrectas"}, status=401)
+
+    ahora = datetime.datetime.now(datetime.timezone.utc)
+    carga = {"user_id": analista.id, "usuario": analista.usuario, "rol": analista.rol,
+             "scope": ALCANCE, "iss": "auth-service", "iat": ahora, "exp": ahora + VIGENCIA}
+    token = jwt.encode(carga, settings.JWT_SECRET, algorithm="HS256")
+    ACCESOS.labels("concedido").inc()
+    return Response({"token": token})
+
+@api_view(["GET"])
+def health(request):
+    try:
+        with connection.cursor() as cursor:
+            cursor.execute("SELECT 1")
+        return Response({"status": "healthy", "db": "connected"})
+    except Exception as error:
+        return Response({"status": "unhealthy", "db": str(error)[:200]}, status=503)</code></pre>
+                  </figure></li>
+
+                  <li><figure class="code-file">
+                    <figcaption>catalog-service/catalog/middleware.py — JWT, trazabilidad y límite de peticiones (429)</figcaption>
+<pre><code class="language-python">class JWTAuthMiddleware:
+    def __call__(self, request):
+        if request.method == "OPTIONS" or request.path in RUTAS_TECNICAS:
+            return self.get_response(request)
+        cabecera = request.headers.get("Authorization", "")
+        if not cabecera.startswith("Bearer "):
+            return JsonResponse({"error": "Token ausente"}, status=401)
+        try:
+            carga = jwt.decode(cabecera[7:].strip(), settings.JWT_SECRET, algorithms=["HS256"],
+                               issuer="auth-service", leeway=10,
+                               options={"require": ["exp", "user_id", "iss"]})
+        except jwt.ExpiredSignatureError:
+            return JsonResponse({"error": "Token vencido"}, status=401)
+        except jwt.InvalidTokenError:
+            return JsonResponse({"error": "Token invalido"}, status=403)
+
+        alcance = str(carga.get("scope", "")).split()
+        necesario = "catalogo:leer" if request.method in ("GET", "HEAD") else "catalogo:escribir"
+        if necesario not in alcance:
+            return JsonResponse({"error": "Alcance insuficiente"}, status=403)
+        request.user_id = carga["user_id"]
+        return self.get_response(request)
+
+class LimiteMiddleware:
+    def __init__(self, get_response):
+        self.get_response = get_response
+        self.ventana = int(os.getenv("LIMITE_VENTANA", "60"))
+        self.maximo = int(os.getenv("LIMITE_MAXIMO", "120"))
+        self.registros = defaultdict(deque)
+        self.cerrojo = threading.Lock()
+
+    def consumir(self, clave):
+        ahora = time.monotonic()
+        with self.cerrojo:
+            cola = self.registros[clave]
+            while cola and ahora - cola[0] > self.ventana:
+                cola.popleft()
+            if len(cola) >= self.maximo:
+                return max(1, int(self.ventana - (ahora - cola[0])) + 1)
+            cola.append(ahora)
+            return 0
+
+    def __call__(self, request):
+        espera = self.consumir(str(getattr(request, "user_id", "anonimo")))
+        if espera:
+            respuesta = JsonResponse({"error": "Limite de peticiones alcanzado"}, status=429)
+            respuesta["Retry-After"] = str(espera)
+            return respuesta
+        return self.get_response(request)</code></pre>
+                  </figure></li>
+
+                  <li><figure class="code-file">
+                    <figcaption>catalog-service/utils/client.py — Cliente inter-servicio con reintentos y X-Request-ID</figcaption>
+<pre><code class="language-python">reintentos = Retry(total=3, backoff_factor=0.5,
+                   status_forcelist=[500, 502, 503, 504],
+                   allowed_methods=["GET"], raise_on_status=False)
+sesion = requests.Session()
+sesion.mount("http://", HTTPAdapter(max_retries=reintentos))
+
+def call_auth_service(endpoint, headers=None, request_id=None, reintentar=True, timeout=3):
+    base = os.getenv("AUTH_SERVICE_URL", "http://auth-service:8000").rstrip("/")
+    cabeceras = dict(headers or {})
+    cabeceras.setdefault("X-Request-ID", request_id or uuid.uuid4().hex)
+    cliente = sesion if reintentar else sesion_directa
+    try:
+        respuesta = cliente.get(base + endpoint, headers=cabeceras, timeout=timeout)
+    except requests.RequestException as error:
+        return {"ok": False, "status": 503, "request_id": cabeceras["X-Request-ID"], "error": str(error)}
+    return {"ok": respuesta.ok, "status": respuesta.status_code,
+            "request_id": cabeceras["X-Request-ID"], "datos": respuesta.json() if respuesta.content else None}
+
+# catalog/views.py: health propio + estado cacheado 5 s de auth-service
+def health(request):
+    db = "connected"
+    try:
+        with connection.cursor() as cursor:
+            cursor.execute("SELECT 1")
+    except Exception as error:
+        db = str(error)[:200]
+    auth = estado_auth(getattr(request, "id_solicitud", None))
+    sano = db == "connected"
+    return Response({"status": "healthy" if sano else "unhealthy", "db": db, "auth": auth},
+                    status=200 if sano else 503)</code></pre>
+                  </figure></li>
+
+                  <li><figure class="code-file">
+                    <figcaption>k8s/deployment-auth.yaml — Probes, recursos y rollout sin downtime</figcaption>
+<pre><code class="language-yaml">apiVersion: apps/v1
+kind: Deployment
+metadata: {name: auth-deploy, labels: {app: auth}}
+spec:
+  replicas: 2
+  strategy:
+    rollingUpdate: {maxSurge: 1, maxUnavailable: 0}
+  template:
+    spec:
+      securityContext: {runAsNonRoot: true, runAsUser: 10001}
+      initContainers:
+      - name: migrar
+        image: auth-service:latest
+        command: [python, manage.py, migrate]
+        envFrom: [{configMapRef: {name: auth-config}}]
+      containers:
+      - name: auth
+        image: auth-service:latest
+        ports: [{containerPort: 8000}]
+        envFrom: [{configMapRef: {name: auth-config}}]
+        env:
+        - {name: DATABASE_URL, valueFrom: {secretKeyRef: {name: auth-db-secret, key: url}}}
+        - {name: JWT_SECRET,   valueFrom: {secretKeyRef: {name: auth-db-secret, key: jwt}}}
+        readinessProbe:
+          httpGet: {path: /health/, port: 8000, httpHeaders: [{name: Host, value: localhost}]}
+          initialDelaySeconds: 10
+          periodSeconds: 5
+        livenessProbe:
+          tcpSocket: {port: 8000}
+          initialDelaySeconds: 15
+          periodSeconds: 10
+        resources:
+          requests: {cpu: 100m, memory: 128Mi}
+          limits: {cpu: 250m, memory: 256Mi}</code></pre>
+                  </figure></li>
+
+                </ol>
+              </dd></div>
+
+            </dl>
+          </section>
+
+          <section class="section-block">
+            <h3>3. Reflexión sobre lo aprendido</h3>
+            <div class="reflect-block">
+              <h4>¿Qué aprendí?</h4>
+              <p>Aprendí a llevar una aplicación Django desde <code>runserver</code> hasta un despliegue reproducible con Docker: un <code>Dockerfile</code> multi-stage reduce el tamaño de la imagen y, corriendo como usuario sin privilegios, reduce el daño posible si algo sale mal dentro del contenedor. En TechStock entendí que un <code>HEALTHCHECK</code> útil no es un <code>200</code> fijo, sino uno que de verdad consulta la base de datos, porque solo así <code>depends_on: condition: service_healthy</code> y las sondas de Kubernetes tienen sentido.</p>
+              <p>En SecurityWanka aprendí a diseñar un sistema de microservicios real: separar <code>auth-service</code> y <code>catalog-service</code> con bases independientes, validar JWT localmente en cada servicio sin volver a llamar al emisor en cada petición, y usar <code>readinessProbe</code>/<code>livenessProbe</code> para que Kubernetes sepa cuándo un pod puede recibir tráfico y cuándo debe reiniciarlo. También aprendí que separar servicios no es gratis: agrega una capa de red, de reintentos (<code>requests</code> con <code>backoff</code>) y de trazabilidad (<code>X-Request-ID</code>) que un monolito no necesita.</p>
+            </div>
+            <div class="reflect-block">
+              <h4>¿Cómo aprendí?</h4>
+              <p>El error más formativo fue el de Docker Desktop sin WSL: el mensaje no decía "falta WSL" directamente, así que tuve que leer el log completo del instalador para entender que el motor de Docker en Windows depende de WSL2 y recién ahí aplicar <code>wsl --install --no-distribution</code>. Ver el <code>/health/</code> pasar de <code>200</code> a <code>503</code> y de vuelta a <code>200</code> al apagar y reiniciar la base de datos fue la prueba más convincente de que el <em>health check</em> estaba realmente conectado a la base y no solo devolviendo un valor fijo.</p>
+              <p>En el trabajo grupal, dividir responsabilidades por rol técnico (arquitectura y DB, comunicación y seguridad, contenedores y Kubernetes, observabilidad y escalado) y trabajar en ramas separadas con Pull Requests obligó a dejar cada pieza probada antes de integrarla a <code>main</code>. Validar el escalado con <code>kubectl scale --replicas=3</code> mientras seguía consultando el catálogo desde otra terminal fue la manera más clara de comprobar, sin memorizarlo, que Kubernetes de verdad no interrumpe el servicio al escalar.</p>
+            </div>
+          </section>
+
+        </article>
+</li>
