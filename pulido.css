@@ -4,6 +4,36 @@
    ========================================================================== */
 
 /* ═══════════════════════════════════════════════════════════════════════════
+   ACENTO — de celeste/morado a ámbar-naranja. Estas variables alimentan
+   la mayoría de botones, textos con degradado, glows y bordes de todo el
+   sitio (moderno-index.css, tech.css, index.css las consumen con var()),
+   así que redefinirlas aquí —en la capa que carga al final— basta para
+   recolorear esas piezas sin tocar los 6 archivos base.
+   ═══════════════════════════════════════════════════════════════════════════ */
+:root {
+  --terracota: #c2410c;
+  --accent-amber: #d97706;
+  --g1: #ea580c; --g2: #f59e0b; --g3: #fbbf24; --g4: #f97316;
+  --grad: linear-gradient(120deg, #9a3412, #ea580c 40%, #d97706 70%, #fbbf24);
+  --grad-btn: linear-gradient(120deg, #9a3412, #ea580c 50%, #d97706);
+  --glass-edge: color-mix(in srgb, #ea580c 30%, transparent);
+  --glass-shadow: 0 12px 40px -14px rgba(234, 88, 12, .22);
+}
+html[data-theme="dark"] {
+  --terracota: #fb923c;
+  --accent-amber: #fdba74;
+  --g1: #fb923c; --g2: #f59e0b; --g3: #fbbf24; --g4: #f97316;
+  --grad: linear-gradient(120deg, #9a3412, #fb923c 40%, #f59e0b 70%, #fbbf24);
+  --grad-btn: linear-gradient(120deg, #c2410c, #fb923c 50%, #f59e0b);
+  --glass-edge: rgba(251, 191, 36, .15);
+}
+
+/* Brillo de la "terminal" del hero */
+.terminal {
+  box-shadow: 0 24px 50px -20px rgba(154, 52, 18, .55), 0 0 0 1px rgba(249, 115, 22, .22);
+}
+
+/* ═══════════════════════════════════════════════════════════════════════════
    EFECTOS MODERNOS — gradientes, glassmorphism, transiciones
    ═══════════════════════════════════════════════════════════════════════════ */
 
@@ -11,7 +41,7 @@
 .hero-title .nm,
 .section-title em,
 .reflect-title em {
-  background: linear-gradient(135deg, #38bdf8 0%, #818cf8 50%, #c084fc 100%);
+  background: linear-gradient(135deg, #fb923c 0%, #f59e0b 50%, #fbbf24 100%);
   -webkit-background-clip: text;
   -webkit-text-fill-color: transparent;
   background-clip: text;
@@ -19,7 +49,7 @@
 html[data-theme="light"] .hero-title .nm,
 html[data-theme="light"] .section-title em,
 html[data-theme="light"] .reflect-title em {
-  background: linear-gradient(135deg, #0369a1 0%, #4f46e5 50%, #7c3aed 100%);
+  background: linear-gradient(135deg, #9a3412 0%, #ea580c 50%, #d97706 100%);
   -webkit-background-clip: text;
   -webkit-text-fill-color: transparent;
   background-clip: text;
@@ -28,6 +58,16 @@ html[data-theme="light"] .reflect-title em {
 .hero-title .nm:first-child {
   background: none;
   -webkit-text-fill-color: var(--text-dark, #fff);
+}
+/* Último apellido ("Pariona"): el mismo degradado, pero barriéndolo
+   suavemente de un lado a otro — un detalle de movimiento discreto
+   en el nombre, el elemento más mirado de toda la portada. */
+.hero-title .nm:last-child {
+  background-size: 250% 100%;
+  animation: sweep 6s linear infinite;
+}
+@media (prefers-reduced-motion: reduce) {
+  .hero-title .nm:last-child { animation: none; }
 }
 
 /* ---------- Glassmorphism en tarjetas ---------- */
@@ -43,7 +83,7 @@ html[data-theme="light"] .reflect-title em {
 html[data-theme="dark"] .service-card,
 html[data-theme="dark"] .project-card {
   background: rgba(15, 23, 42, .55);
-  border-color: rgba(56, 189, 248, .1);
+  border-color: rgba(251, 146, 60, .1);
 }
 html[data-theme="light"] .service-card,
 html[data-theme="light"] .project-card {
@@ -53,22 +93,42 @@ html[data-theme="light"] .project-card {
 }
 html[data-theme="dark"] .badge-float {
   background: rgba(15, 23, 42, .7);
-  border: 1px solid rgba(56, 189, 248, .15);
+  border: 1px solid rgba(251, 146, 60, .15);
 }
 
-/* ---------- Borde animado en foto de perfil ---------- */
+/* ---------- Borde animado en foto de perfil ----------
+   El anillo con gradiente vive en ::before, separado de la <img>:
+   un filter: hue-rotate() en el contenedor también tiñe a sus hijos,
+   así que si el filtro va en .hero-photo-card, la foto queda afectada
+   por el mismo barrido de color que el borde (se veía magenta/violeta
+   en modo claro). Al moverlo a un pseudo-elemento sin hijos, el filtro
+   ya solo recolorea el anillo y la foto se queda con sus colores reales.
+   Además, hue-rotate() recorre TODA la rueda de color sin importar los
+   tonos de partida, así que el anillo igual pasaba por azul/morado a
+   mitad del ciclo. Se cambió por una rotación geométrica (transform)
+   del propio disco: solo mueve los mismos 4 tonos cálidos alrededor
+   del círculo, nunca introduce un tono nuevo. */
 .hero-photo-card {
   position: relative;
   border-radius: 50%;
   padding: 4px;
-  background: conic-gradient(from 0deg, #38bdf8, #818cf8, #c084fc, #f472b6, #38bdf8);
-  background-size: 100% 100%;
-  animation: spin-border 4s linear infinite;
+  isolation: isolate;
+}
+.hero-photo-card::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: 50%;
+  background: conic-gradient(from 0deg, #fbbf24, #fb923c, #f97316, #ef4444, #fbbf24);
+  animation: spin-border 6s linear infinite;
+  z-index: 0;
 }
 @keyframes spin-border {
-  to { filter: hue-rotate(360deg); }
+  to { transform: rotate(360deg); }
 }
 .hero-photo-card img {
+  position: relative;
+  z-index: 1;
   border-radius: 50%;
   display: block;
   width: 100%;
@@ -76,7 +136,7 @@ html[data-theme="dark"] .badge-float {
   object-fit: cover;
 }
 @media (prefers-reduced-motion: reduce) {
-  .hero-photo-card { animation: none; }
+  .hero-photo-card::before { animation: none; }
 }
 
 /* ---------- Hover mejorado en tarjetas ---------- */
@@ -87,13 +147,13 @@ html[data-theme="dark"] .badge-float {
 .service-card:hover,
 .project-card:hover {
   transform: translateY(-5px);
-  box-shadow: 0 12px 40px rgba(56, 189, 248, .12), 0 4px 12px rgba(0,0,0,.08);
-  border-color: rgba(56, 189, 248, .3);
+  box-shadow: 0 12px 40px rgba(251, 146, 60, .12), 0 4px 12px rgba(0,0,0,.08);
+  border-color: rgba(251, 146, 60, .3);
 }
 html[data-theme="light"] .service-card:hover,
 html[data-theme="light"] .project-card:hover {
-  box-shadow: 0 12px 40px rgba(79, 70, 229, .1), 0 4px 12px rgba(0,0,0,.06);
-  border-color: rgba(79, 70, 229, .25);
+  box-shadow: 0 12px 40px rgba(194, 65, 12, .1), 0 4px 12px rgba(0,0,0,.06);
+  border-color: rgba(194, 65, 12, .25);
 }
 
 /* ---------- Glow sutil en íconos de servicio ---------- */
@@ -101,11 +161,11 @@ html[data-theme="light"] .project-card:hover {
   transition: box-shadow .3s ease, transform .3s ease;
 }
 .service-card:hover .service-icon {
-  box-shadow: 0 0 20px rgba(56, 189, 248, .3);
+  box-shadow: 0 0 20px rgba(251, 146, 60, .3);
   transform: scale(1.08);
 }
 html[data-theme="light"] .service-card:hover .service-icon {
-  box-shadow: 0 0 20px rgba(79, 70, 229, .2);
+  box-shadow: 0 0 20px rgba(194, 65, 12, .2);
 }
 
 /* ---------- Botones con transición suave ---------- */
@@ -117,14 +177,45 @@ html[data-theme="light"] .service-card:hover .service-icon {
 .btn-black:hover,
 .btn-pill-dark:hover {
   transform: translateY(-2px);
-  box-shadow: 0 6px 20px rgba(56, 189, 248, .25);
+  box-shadow: 0 6px 20px rgba(251, 146, 60, .25);
 }
 html[data-theme="light"] .btn-black:hover {
-  box-shadow: 0 6px 20px rgba(79, 70, 229, .2);
+  box-shadow: 0 6px 20px rgba(194, 65, 12, .2);
 }
 .btn-outline-circle:hover {
   transform: translateY(-2px);
-  border-color: var(--terracota, #38bdf8);
+  border-color: var(--terracota, #fb923c);
+}
+/* El link activo ya tiene su subrayado fijo (scaleX(1) en styles.css);
+   aquí se agrega una vista previa más tenue al pasar el mouse por
+   cualquier otro link, para que el menú responda entero, no solo el
+   que ya está activo. */
+.main-nav a:not(.active):hover::after {
+  transform: scaleX(1);
+  opacity: .45;
+}
+
+/* La flecha circular de cada tarjeta ya cambia de color al pasar el
+   mouse por la tarjeta; que además se deslice un poco confirma "hay
+   más, haz clic" de un modo más físico que solo el cambio de color. */
+.project-card:hover .project-arrow {
+  transform: translateX(3px);
+}
+/* Estado "presionado": todo botón reacciona igual al clic/tap, en vez
+   de quedarse con el mismo lift del hover (eso se sentía un poco rígido
+   al hacer clic, sobre todo en móvil, donde no hay hover real). */
+.btn:active,
+.cv-tab:active,
+.proj-filter:active,
+.theme-toggle:active,
+.nav-toggle:active {
+  transform: scale(.96);
+  transition-duration: .1s;
+}
+.btn-black:active,
+.btn-pill-dark:active,
+.btn-outline-circle:active {
+  transform: translateY(0) scale(.97);
 }
 
 /* ---------- Tech pills hover ---------- */
@@ -133,8 +224,8 @@ html[data-theme="light"] .btn-black:hover {
 }
 .tech-pill:hover {
   transform: translateY(-2px);
-  box-shadow: 0 4px 16px rgba(56, 189, 248, .15);
-  border-color: rgba(56, 189, 248, .3);
+  box-shadow: 0 4px 16px rgba(251, 146, 60, .15);
+  border-color: rgba(251, 146, 60, .3);
 }
 
 /* ---------- Navbar glassmorphism ---------- */
@@ -144,7 +235,7 @@ html[data-theme="light"] .btn-black:hover {
 }
 html[data-theme="dark"] .site-header {
   background: rgba(2, 6, 23, .75) !important;
-  border-bottom: 1px solid rgba(56, 189, 248, .08);
+  border-bottom: 1px solid rgba(251, 146, 60, .08);
 }
 html[data-theme="light"] .site-header {
   background: rgba(255, 255, 255, .8) !important;
@@ -155,26 +246,48 @@ html[data-theme="light"] .site-header {
 .project-featured {
   position: relative;
 }
-html[data-theme="dark"] .project-featured::before {
+.project-featured::before {
   content: '';
   position: absolute;
   inset: -1px;
   border-radius: inherit;
   padding: 1px;
-  background: linear-gradient(135deg, rgba(56,189,248,.25), rgba(129,140,248,.2), rgba(192,132,252,.15));
   -webkit-mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
   -webkit-mask-composite: xor;
   mask-composite: exclude;
   pointer-events: none;
 }
+html[data-theme="dark"] .project-featured::before {
+  background: linear-gradient(135deg, rgba(251,146,60,.25), rgba(245,158,11,.2), rgba(251,191,36,.15));
+}
+html[data-theme="light"] .project-featured::before {
+  background: linear-gradient(135deg, rgba(194,65,12,.3), rgba(217,119,6,.2), rgba(245,158,11,.12));
+}
+/* Que el proyecto clave se note "elevado" aun en reposo, sin esperar al
+   hover — así resalta de un vistazo frente a las tarjetas normales. */
+html[data-theme="dark"] .project-featured {
+  box-shadow: 0 18px 38px -20px rgba(154, 52, 18, .5);
+}
+html[data-theme="light"] .project-featured {
+  box-shadow: 0 18px 38px -20px rgba(194, 65, 12, .22);
+}
+
+/* ---------- Insignia "Clave" vs "Curso": la de proyecto clave lleva el
+   acento, para que se distinga incluso fuera de la tarjeta destacada
+   (por ejemplo cuando se filtra "Proyectos clave"). ---------- */
+.project-card[data-cat="clave"] .project-kind {
+  background: var(--terracota, #ea580c);
+  border-color: var(--terracota, #ea580c);
+  color: #fff;
+}
 
 /* ---------- Progress grid: glow en semanas completas ---------- */
 html[data-theme="dark"] .week-link.is-done {
-  box-shadow: 0 0 8px rgba(56, 189, 248, .15);
+  box-shadow: 0 0 8px rgba(251, 146, 60, .15);
 }
 html[data-theme="dark"] .week-link.is-done:hover {
-  box-shadow: 0 0 16px rgba(56, 189, 248, .3);
-  border-color: #38bdf8;
+  box-shadow: 0 0 16px rgba(251, 146, 60, .3);
+  border-color: #fb923c;
 }
 
 /* ---------- Toast terminal glassmorphism ---------- */
@@ -188,11 +301,11 @@ html { scroll-behavior: smooth; }
 
 /* ---------- Selección con acento ---------- */
 ::selection {
-  background: rgba(56, 189, 248, .25);
+  background: rgba(251, 146, 60, .25);
   color: inherit;
 }
 html[data-theme="light"] ::selection {
-  background: rgba(79, 70, 229, .2);
+  background: rgba(194, 65, 12, .2);
 }
 
 /* ---------- Iconos SVG (reemplazan a los emojis) ---------- */
@@ -200,10 +313,10 @@ html[data-theme="light"] ::selection {
 .stat-icon .ico, .cv-ico .ico, .arch-ico .ico { width: 20px; height: 20px; }
 .service-icon .ico { width: 26px; height: 26px; }
 .tech-pill, .hero-meta li { display: inline-flex; align-items: center; gap: .5rem; }
-.tech-pill .ico { color: var(--terracota, #38bdf8); }
-.hero-meta li .ico { color: var(--terracota, #38bdf8); width: 1em; height: 1em; }
+.tech-pill .ico { color: var(--terracota, #fb923c); }
+.hero-meta li .ico { color: var(--terracota, #fb923c); width: 1em; height: 1em; }
 .biblio-card h3 { display: flex; align-items: center; gap: .55rem; }
-.biblio-card h3 .ico { color: var(--terracota, #38bdf8); }
+.biblio-card h3 .ico { color: var(--terracota, #fb923c); }
 
 /* ---------- Ritmo vertical: menos aire, secciones más densas ---------- */
 .section { padding: clamp(2.25rem, 5vw, 3.5rem) 0; }
@@ -235,8 +348,8 @@ html[data-theme="dark"] .service-card.card-orange, html[data-theme="dark"] .serv
 html[data-theme="dark"] .service-card.card-green, html[data-theme="dark"] .service-card.card-pink {
   background: var(--bg-card, rgba(255,255,255,.04));
 }
-.service-icon { background: rgba(56,189,248,.12); color: var(--terracota, #38bdf8); border-radius: 12px; }
-html[data-theme="light"] .service-icon { background: rgba(2,132,199,.1); color: #0369a1; }
+.service-icon { background: rgba(251,146,60,.12); color: var(--terracota, #fb923c); border-radius: 12px; }
+html[data-theme="light"] .service-icon { background: rgba(194,65,12,.1); color: #c2410c; }
 .service-card:hover { transform: translateY(-3px); }
 
 /* ---------- Proyecto destacado ---------- */
@@ -249,7 +362,7 @@ html[data-theme="light"] .service-icon { background: rgba(2,132,199,.1); color: 
 .project-featured .project-details { display: block; padding: .6rem .8rem .6rem 0; }
 .project-featured h3 { font-size: 1.5rem; margin: .15rem 0 .5rem; }
 .project-featured .project-details p { font-size: .92rem; line-height: 1.6; }
-.pf-eyebrow { font: 700 .72rem var(--font-mono, monospace); letter-spacing: .08em; text-transform: uppercase; color: var(--terracota, #38bdf8) !important; margin: 0; }
+.pf-eyebrow { font: 700 .72rem var(--font-mono, monospace); letter-spacing: .08em; text-transform: uppercase; color: var(--terracota, #fb923c) !important; margin: 0; }
 .pf-facts { display: flex; flex-wrap: wrap; gap: .5rem 1.4rem; list-style: none; padding: 0; margin: .9rem 0; font-size: .82rem; color: var(--text-muted); }
 .pf-facts strong { font-size: 1.25rem; color: var(--text-dark); margin-right: .25rem; font-variant-numeric: tabular-nums; }
 .pf-links { display: flex; flex-wrap: wrap; gap: .6rem; margin-top: 1.1rem; }
@@ -269,7 +382,7 @@ html[data-theme="light"] .service-icon { background: rgba(2,132,199,.1); color: 
   background: var(--bg-card, rgba(255,255,255,.04));
 }
 .reflect-weeks > summary::-webkit-details-marker { display: none; }
-.reflect-weeks > summary::after { content: "+"; font: 600 1.3rem var(--font-mono, monospace); color: var(--terracota, #38bdf8); transition: transform .2s; }
+.reflect-weeks > summary::after { content: "+"; font: 600 1.3rem var(--font-mono, monospace); color: var(--terracota, #fb923c); transition: transform .2s; }
 .reflect-weeks[open] > summary::after { transform: rotate(45deg); }
 .reflect-weeks .rw-count { font-weight: 500; font-size: .8rem; color: var(--text-muted); margin-right: auto; margin-left: .6rem; }
 .reflect-weeks[open] > ol { margin-top: .9rem; }
@@ -294,7 +407,7 @@ html[data-theme="light"] .service-icon { background: rgba(2,132,199,.1); color: 
 }
 html[data-theme="dark"] .cv-card {
   background: rgba(15, 23, 42, .55);
-  border-color: rgba(56, 189, 248, .1);
+  border-color: rgba(251, 146, 60, .1);
 }
 html[data-theme="light"] .cv-card {
   background: rgba(255, 255, 255, .65);
@@ -313,7 +426,7 @@ html[data-theme="light"] .cv-card {
   top: .5rem;
   bottom: .5rem;
   width: 2px;
-  background: linear-gradient(180deg, #38bdf8 0%, #818cf8 50%, #c084fc 100%);
+  background: linear-gradient(180deg, #fb923c 0%, #f59e0b 50%, #fbbf24 100%);
   opacity: .35;
   border-radius: 2px;
 }
@@ -325,10 +438,10 @@ html[data-theme="light"] .cv-card {
   transform: translateX(4px);
 }
 html[data-theme="dark"] .cv-item:hover {
-  background: rgba(56, 189, 248, .05);
+  background: rgba(251, 146, 60, .05);
 }
 html[data-theme="light"] .cv-item:hover {
-  background: rgba(79, 70, 229, .04);
+  background: rgba(194, 65, 12, .04);
 }
 
 /* ---------- Ícono del item con glow ---------- */
@@ -338,11 +451,11 @@ html[data-theme="light"] .cv-item:hover {
   transition: box-shadow .25s ease, transform .25s ease;
 }
 .cv-item:hover .cv-ico {
-  box-shadow: 0 0 12px rgba(56, 189, 248, .3);
+  box-shadow: 0 0 12px rgba(251, 146, 60, .3);
   transform: scale(1.1);
 }
 html[data-theme="light"] .cv-item:hover .cv-ico {
-  box-shadow: 0 0 12px rgba(79, 70, 229, .2);
+  box-shadow: 0 0 12px rgba(194, 65, 12, .2);
 }
 
 /* ---------- Tabs mejoradas ---------- */
@@ -351,13 +464,13 @@ html[data-theme="light"] .cv-item:hover .cv-ico {
   position: relative;
 }
 .cv-tab:hover {
-  color: var(--terracota, #38bdf8);
+  color: var(--terracota, #fb923c);
 }
 .cv-tab[aria-selected="true"] {
-  box-shadow: 0 2px 12px rgba(56, 189, 248, .2);
+  box-shadow: 0 2px 12px rgba(251, 146, 60, .2);
 }
 html[data-theme="light"] .cv-tab[aria-selected="true"] {
-  box-shadow: 0 2px 12px rgba(79, 70, 229, .15);
+  box-shadow: 0 2px 12px rgba(194, 65, 12, .15);
 }
 
 /* ---------- CV when badge ---------- */
@@ -365,7 +478,7 @@ html[data-theme="light"] .cv-tab[aria-selected="true"] {
   transition: color .2s ease;
 }
 .cv-item:hover .cv-when {
-  color: var(--terracota, #38bdf8);
+  color: var(--terracota, #fb923c);
 }
 
 /* ---------- Area chips hover ---------- */
@@ -374,8 +487,8 @@ html[data-theme="light"] .cv-tab[aria-selected="true"] {
 }
 .cv-chips span:hover, .area-chip:hover {
   transform: translateY(-2px);
-  box-shadow: 0 4px 12px rgba(56, 189, 248, .15);
-  border-color: rgba(56, 189, 248, .3);
+  box-shadow: 0 4px 12px rgba(251, 146, 60, .15);
+  border-color: rgba(251, 146, 60, .3);
 }
 
 /* ---------- Bento about glassmorphism ---------- */
@@ -397,7 +510,7 @@ html[data-theme="light"] .bento-about-container {
 }
 .stat-box:hover {
   transform: translateY(-3px);
-  box-shadow: 0 8px 24px rgba(56, 189, 248, .12);
+  box-shadow: 0 8px 24px rgba(251, 146, 60, .12);
 }
 
 /* ---------- Semana links en "En el curso" ---------- */
@@ -408,7 +521,7 @@ html[data-theme="light"] .bento-about-container {
   transform: translateX(4px);
 }
 html[data-theme="dark"] .cv-weeks li a:hover {
-  background: rgba(56, 189, 248, .06);
+  background: rgba(251, 146, 60, .06);
 }
 
 /* ---------- Footer links ---------- */
@@ -416,13 +529,137 @@ html[data-theme="dark"] .cv-weeks li a:hover {
   transition: color .2s ease, transform .2s ease;
 }
 .footer-nav a:hover {
-  color: var(--terracota, #38bdf8);
+  color: var(--terracota, #fb923c);
 }
 .footer-social a:hover {
   transform: translateY(-3px);
-  color: var(--terracota, #38bdf8);
+  color: var(--terracota, #fb923c);
 }
 
 /* ---------- Tira de tecnologías: 4 + 4 parejo ---------- */
 .tech-icons-grid { display: grid; grid-template-columns: repeat(4, auto); justify-content: center; gap: .6rem; }
 @media (max-width: 860px) { .tech-icons-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } .tech-pill { justify-content: center; } }
+
+/* ═══════════════════════════════════════════════════════════════════════════
+   ACENTO (cont.) — el resto de celeste/cian/índigo que moderno-index.css e
+   index.css escriben directo en rgba()/hex (sin pasar por variable, así que
+   redefinir --g1..--g4 no les llega). Mismos selectores, mismas reglas,
+   solo el color cambia.
+   ═══════════════════════════════════════════════════════════════════════════ */
+
+/* Aurora de fondo (moderno-index.css body::before) */
+body::before {
+  background:
+    radial-gradient(40vmax 30vmax at 10% 10%, rgba(154, 52, 18, .20), transparent 60%),
+    radial-gradient(36vmax 30vmax at 90% 30%, rgba(249, 115, 22, .14), transparent 60%),
+    radial-gradient(34vmax 26vmax at 40% 100%, rgba(245, 158, 11, .10), transparent 60%);
+}
+html[data-theme="dark"] body::before {
+  background:
+    radial-gradient(40vmax 30vmax at 10% 10%, rgba(154, 52, 18, .24), transparent 60%),
+    radial-gradient(36vmax 30vmax at 90% 30%, rgba(249, 115, 22, .18), transparent 60%),
+    radial-gradient(34vmax 26vmax at 40% 100%, rgba(245, 158, 11, .12), transparent 60%);
+}
+
+/* Botones: el glow del CTA principal */
+.btn-black, .btn-pill-dark, .btn-black-pill {
+  box-shadow: 0 10px 24px -10px rgba(249, 115, 22, .55);
+}
+.btn-black:hover, .btn-pill-dark:hover, .btn-black-pill:hover {
+  box-shadow: 0 16px 30px -10px rgba(249, 115, 22, .65);
+}
+
+/* Tarjetas de cristal: franja superior ya la cubre var(--grad); solo
+   faltan los glows de hover escritos en rgba() fija */
+.reflect-card:hover, .biblio-card:hover, .stat-box:hover {
+  box-shadow: 0 22px 44px -16px rgba(249, 115, 22, .40);
+}
+.service-card:hover {
+  box-shadow: 0 26px 50px -18px rgba(249, 115, 22, .45);
+}
+.project-card:hover {
+  box-shadow: 0 24px 46px -18px rgba(249, 115, 22, .45);
+  border-color: color-mix(in srgb, #ea580c 55%, transparent) !important;
+}
+
+/* Barra de progreso del cuaderno y semanas completas */
+.nb-bar i { box-shadow: 0 0 16px rgba(249, 115, 22, .5); }
+.nb-wk.is-done:hover {
+  border-color: #ea580c;
+  box-shadow: 0 12px 24px -12px rgba(249, 115, 22, .55);
+}
+
+/* Banner de contacto */
+.cta-banner {
+  background: linear-gradient(135deg, rgba(154,52,18,.16), rgba(249,115,22,.16) 60%, rgba(245,158,11,.10)) !important;
+}
+
+/* index.css redefine el acento solo para modo claro (sin violeta/cian);
+   aquí va la misma idea, en naranja */
+html:not([data-theme="dark"]) {
+  --terracota: #c2410c;
+  --accent-amber: #7c2d12;
+  --net-rgb: 194, 65, 12;
+  --net-rgb2: 124, 45, 18;
+}
+html:not([data-theme="dark"]) .blob {
+  background: linear-gradient(135deg, #7c2d12, #c2410c);
+  opacity: 0.16;
+}
+html:not([data-theme="dark"]) .underlined .nm {
+  background: linear-gradient(90deg, #7c2d12, #c2410c, #7c2d12);
+  background-size: 250% 100%;
+  -webkit-background-clip: text;
+  background-clip: text;
+}
+.badge-sub {
+  border-left: 3px solid #fb923c;
+}
+
+/* ═══════════════════════════════════════════════════════════════════════════
+   BIBLIOGRAFÍA — balance de columnas y filas con feedback al pasar el mouse
+   ═══════════════════════════════════════════════════════════════════════════ */
+
+/* "Libros" tiene 2 referencias y "Sitios web" tiene 14: con el grid por
+   defecto (align-items: stretch) la tarjeta corta se estiraba a la misma
+   altura que la larga y quedaba con un hueco vacío abajo. Que cada tarjeta
+   mida lo que necesita su propio contenido. */
+.biblio-grid { align-items: start; }
+
+/* La tarjeta larga, en dos columnas desde tablet en adelante: catorce
+   líneas en una sola columna hacían un bloque desproporcionadamente alto
+   frente a la de al lado. */
+@media (min-width: 640px) {
+  .biblio-card--wide ol {
+    /* La base la define como flex en columna (extras.css); un contenedor
+       flex no puede repartirse en columnas de texto, así que aquí pasa
+       a bloque para que column-count sí tenga efecto. */
+    display: block;
+    column-count: 2;
+    column-gap: 1.8rem;
+  }
+  .biblio-card--wide li {
+    break-inside: avoid;
+    margin-bottom: 0.9rem;
+  }
+}
+
+/* Cada referencia responde entera al pasar el mouse, no solo el enlace,
+   para que se sienta como una fila clicable y no solo texto suelto. */
+.biblio-card li {
+  border-radius: 10px;
+  padding-top: .3rem; padding-bottom: .3rem; padding-right: .5rem;
+  margin-left: -0.5rem; padding-left: calc(2rem + 0.5rem);
+  transition: background .2s ease, transform .2s ease;
+}
+.biblio-card li:has(a):hover {
+  transform: translateX(3px);
+}
+html[data-theme="dark"] .biblio-card li:has(a):hover { background: rgba(251, 146, 60, .06); }
+html[data-theme="light"] .biblio-card li:has(a):hover { background: rgba(194, 65, 12, .05); }
+.biblio-card li:hover::before {
+  background: var(--terracota, #fb923c);
+  border-color: var(--terracota, #fb923c);
+  color: #fff;
+  transition: background .2s ease, border-color .2s ease, color .2s ease;
+}
