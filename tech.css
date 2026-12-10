@@ -36,8 +36,8 @@ em {
 .terminal-body, .terminal-title, .dev-toast, .nm .scr, .code-float {
   font-family: var(--font-mono);
 }
-.t-prompt { color: #fb923c; }
-.t-caret { background: #fb923c; }
+.t-prompt { color: #38bdf8; }
+.t-caret { background: #38bdf8; }
 .t-out { color: #7ee7c1; }
 
 /* ==========================================================================
@@ -83,22 +83,22 @@ em {
 .arch-flow .arch-node:nth-child(7) .arch-ico { background: #daf8ee; }
 .arch-flow .arch-node:nth-child(9) .arch-ico { background: #e3e8ff; }
 .arch-link { background: repeating-linear-gradient(to bottom, #bfcbe0 0 4px, transparent 4px 8px); }
-.arch-link::after { box-shadow: 0 0 0 4px rgba(194, 65, 12, 0.18); }
+.arch-link::after { box-shadow: 0 0 0 4px rgba(37, 99, 235, 0.18); }
 
 /* Franjas por sección */
-.services-section::before { background: linear-gradient(180deg, transparent, rgba(194, 65, 12, 0.07) 50%, transparent); }
-.projects-wrapper::before { background: radial-gradient(ellipse 60% 50% at 85% 40%, rgba(124, 45, 18, 0.08), transparent 70%); }
+.services-section::before { background: linear-gradient(180deg, transparent, rgba(37, 99, 235, 0.07) 50%, transparent); }
+.projects-wrapper::before { background: radial-gradient(ellipse 60% 50% at 85% 40%, rgba(124, 58, 237, 0.08), transparent 70%); }
 .reflection-section::before {
-  background: radial-gradient(ellipse 55% 55% at 12% 50%, rgba(217, 119, 6, 0.1), transparent 70%),
-              radial-gradient(ellipse 45% 45% at 90% 60%, rgba(124, 45, 18, 0.07), transparent 70%);
+  background: radial-gradient(ellipse 55% 55% at 12% 50%, rgba(14, 165, 233, 0.1), transparent 70%),
+              radial-gradient(ellipse 45% 45% at 90% 60%, rgba(124, 58, 237, 0.07), transparent 70%);
 }
-.biblio-section::before { background: linear-gradient(180deg, transparent, rgba(217, 119, 6, 0.07) 50%, transparent); }
-.cta-section::before { background: radial-gradient(ellipse 60% 60% at 50% 100%, rgba(194, 65, 12, 0.1), transparent 70%); }
-.about-section::before { background: radial-gradient(ellipse 50% 60% at 10% 50%, rgba(194, 65, 12, 0.07), transparent 70%); }
+.biblio-section::before { background: linear-gradient(180deg, transparent, rgba(14, 165, 233, 0.07) 50%, transparent); }
+.cta-section::before { background: radial-gradient(ellipse 60% 60% at 50% 100%, rgba(37, 99, 235, 0.1), transparent 70%); }
+.about-section::before { background: radial-gradient(ellipse 50% 60% at 10% 50%, rgba(37, 99, 235, 0.07), transparent 70%); }
 .systems-section::before {
   background-image:
-    linear-gradient(rgba(194, 65, 12, 0.1) 1px, transparent 1px),
-    linear-gradient(90deg, rgba(194, 65, 12, 0.1) 1px, transparent 1px);
+    linear-gradient(rgba(37, 99, 235, 0.1) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(37, 99, 235, 0.1) 1px, transparent 1px);
 }
 
 /* ==========================================================================
@@ -120,7 +120,7 @@ html[data-theme="dark"] {
 
 html[data-theme="dark"] .site-header { background: rgba(7, 11, 20, 0.78); }
 html[data-theme="dark"] .hero-photo-card, html[data-theme="dark"] .project-thumb { background: #131c30; }
-html[data-theme="dark"] .blob { background: radial-gradient(circle at 30% 30%, rgba(251, 146, 60, 0.28), rgba(154, 52, 18, 0.22)); }
+html[data-theme="dark"] .blob { background: radial-gradient(circle at 30% 30%, rgba(56, 189, 248, 0.28), rgba(124, 58, 237, 0.22)); }
 html[data-theme="dark"] .bg-glow-1 { background: #1d3a8a; }
 html[data-theme="dark"] .bg-glow-2 { background: #4c1d95; }
 html[data-theme="dark"] .bg-glow { opacity: 0.32; }
@@ -140,28 +140,28 @@ html[data-theme="dark"] .arch-flow .arch-node:nth-child(5) .arch-ico { backgroun
 html[data-theme="dark"] .arch-flow .arch-node:nth-child(7) .arch-ico { background: rgba(20, 184, 166, 0.22); }
 html[data-theme="dark"] .arch-flow .arch-node:nth-child(9) .arch-ico { background: rgba(99, 102, 241, 0.25); }
 html[data-theme="dark"] .arch-link { background: repeating-linear-gradient(to bottom, #2a3a5e 0 4px, transparent 4px 8px); }
-html[data-theme="dark"] .arch-link::after { box-shadow: 0 0 0 4px rgba(251, 146, 60, 0.2); }
+html[data-theme="dark"] .arch-link::after { box-shadow: 0 0 0 4px rgba(56, 189, 248, 0.2); }
 
-html[data-theme="dark"] .services-section::before { background: linear-gradient(180deg, transparent, rgba(251, 146, 60, 0.06) 50%, transparent); }
+html[data-theme="dark"] .services-section::before { background: linear-gradient(180deg, transparent, rgba(56, 189, 248, 0.06) 50%, transparent); }
 html[data-theme="dark"] .projects-wrapper::before { background: radial-gradient(ellipse 60% 50% at 85% 40%, rgba(139, 92, 246, 0.12), transparent 70%); }
 html[data-theme="dark"] .reflection-section::before {
-  background: radial-gradient(ellipse 55% 55% at 12% 50%, rgba(251, 146, 60, 0.1), transparent 70%),
+  background: radial-gradient(ellipse 55% 55% at 12% 50%, rgba(56, 189, 248, 0.1), transparent 70%),
               radial-gradient(ellipse 45% 45% at 90% 60%, rgba(139, 92, 246, 0.1), transparent 70%);
 }
-html[data-theme="dark"] .biblio-section::before { background: linear-gradient(180deg, transparent, rgba(194, 65, 12, 0.09) 50%, transparent); }
-html[data-theme="dark"] .cta-section::before { background: radial-gradient(ellipse 60% 60% at 50% 100%, rgba(251, 146, 60, 0.1), transparent 70%); }
-html[data-theme="dark"] .about-section::before { background: radial-gradient(ellipse 50% 60% at 10% 50%, rgba(251, 146, 60, 0.07), transparent 70%); }
+html[data-theme="dark"] .biblio-section::before { background: linear-gradient(180deg, transparent, rgba(99, 102, 241, 0.09) 50%, transparent); }
+html[data-theme="dark"] .cta-section::before { background: radial-gradient(ellipse 60% 60% at 50% 100%, rgba(56, 189, 248, 0.1), transparent 70%); }
+html[data-theme="dark"] .about-section::before { background: radial-gradient(ellipse 50% 60% at 10% 50%, rgba(56, 189, 248, 0.07), transparent 70%); }
 html[data-theme="dark"] .systems-section::before {
   background-image:
-    linear-gradient(rgba(251, 146, 60, 0.1) 1px, transparent 1px),
-    linear-gradient(90deg, rgba(251, 146, 60, 0.1) 1px, transparent 1px);
+    linear-gradient(rgba(56, 189, 248, 0.1) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(56, 189, 248, 0.1) 1px, transparent 1px);
 }
 
 /* ==========================================================================
    NOMBRE ANIMADO — degradado que recorre las letras + glitch
    ========================================================================== */
 .underlined .nm {
-  background: linear-gradient(90deg, var(--terracota), var(--accent-amber), #fbbf24, var(--terracota));
+  background: linear-gradient(90deg, var(--terracota), var(--accent-amber), #22d3ee, var(--terracota));
   background-size: 250% 100%;
   -webkit-background-clip: text;
   background-clip: text;
@@ -177,10 +177,10 @@ html[data-theme="dark"] .systems-section::before {
 .hero-title.glitch .nm { animation: glitch 0.4s steps(2, end) 1, sweep 5s linear infinite; }
 @keyframes glitch {
   0%   { transform: translate(0, 0); text-shadow: none; }
-  20%  { transform: translate(-3px, 1px); text-shadow: 3px 0 #fbbf24, -3px 0 #fdba74; }
-  40%  { transform: translate(3px, -1px); text-shadow: -3px 0 #fbbf24, 3px 0 #fdba74; }
-  60%  { transform: translate(-2px, 0); text-shadow: 2px 1px #fbbf24, -2px -1px #fdba74; }
-  80%  { transform: translate(2px, 1px); text-shadow: -2px 0 #fbbf24, 2px 0 #fdba74; }
+  20%  { transform: translate(-3px, 1px); text-shadow: 3px 0 #22d3ee, -3px 0 #a78bfa; }
+  40%  { transform: translate(3px, -1px); text-shadow: -3px 0 #22d3ee, 3px 0 #a78bfa; }
+  60%  { transform: translate(-2px, 0); text-shadow: 2px 1px #22d3ee, -2px -1px #a78bfa; }
+  80%  { transform: translate(2px, 1px); text-shadow: -2px 0 #22d3ee, 2px 0 #a78bfa; }
   100% { transform: translate(0, 0); text-shadow: none; }
 }
 
