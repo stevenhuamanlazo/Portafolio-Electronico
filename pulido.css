@@ -557,3 +557,19 @@ html[data-theme="light"] .biblio-card li:has(a):hover { background: rgba(79, 70,
   color: #fff;
   transition: background .2s ease, border-color .2s ease, color .2s ease;
 }
+
+/* ═══════════════════════════════════════════════════════════════════════════
+   MOVIMIENTO ADICIONAL — el blob detrás de la foto "respira" despacio,
+   para que ese lado del hero no quede inmóvil frente al anillo giratorio
+   y los símbolos de código flotando.
+   ═══════════════════════════════════════════════════════════════════════════ */
+.blob {
+  animation: blob-breathe 8s ease-in-out infinite;
+}
+@keyframes blob-breathe {
+  0%, 100% { transform: scale(1) rotate(0deg); }
+  50% { transform: scale(1.05) rotate(3deg); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .blob { animation: none; }
+}
