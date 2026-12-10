@@ -1,0 +1,119 @@
+/* ==========================================================================
+   PULIDO (Cuaderno) — se carga al final y afina color + movimiento.
+   Todo lo de aquí sobreescribe a base / tech / semanas / vista / pro / moderno.
+   ========================================================================== */
+
+/* ---------- Acento: verde azulado profundo (reemplaza azul/índigo) ---------- */
+:root {
+  --accent-amber: #0f766e;
+  --accent-2: #0d9488;
+  --net-rgb: 15, 118, 110;
+  --net-rgb2: 13, 148, 136;
+}
+html[data-theme="dark"] {
+  --accent-amber: #2dd4bf;
+  --accent-2: #5eead4;
+  --net-rgb: 45, 212, 191;
+  --net-rgb2: 94, 234, 212;
+}
+
+/* ---------- Degradado propio de moderno.css ---------- */
+:root {
+  --g1: #134e4a;
+  --g2: #0f766e;
+  --g3: #0d9488;
+  --g4: #14b8a6;
+  --grad: linear-gradient(120deg, #134e4a, #0f766e 40%, #0d9488 70%, #2dd4bf);
+  --grad-soft: linear-gradient(135deg, rgba(19,78,74,.12), rgba(13,148,136,.12));
+  --glass-edge: color-mix(in srgb, #0f766e 28%, transparent);
+  --glass-shadow: 0 10px 40px -12px rgba(13, 148, 136, .22);
+}
+html[data-theme="dark"] {
+  --g1: #2dd4bf;
+  --g2: #5eead4;
+  --g3: #0d9488;
+  --g4: #99f6e4;
+  --grad: linear-gradient(120deg, #115e59, #2dd4bf 40%, #5eead4 70%, #99f6e4);
+  --glass-edge: rgba(45, 212, 191, .14);
+}
+
+/* ---------- Nombre animado: tercer tono del barrido ---------- */
+.hero-title .nm {
+  background: linear-gradient(90deg, var(--accent-amber), var(--accent-2), #99f6e4, var(--accent-amber));
+}
+
+/* ---------- Aurora de fondo ---------- */
+body::before {
+  background:
+    radial-gradient(40vmax 32vmax at 12% 8%,  rgba(19,78,74,.20),  transparent 60%),
+    radial-gradient(36vmax 30vmax at 88% 18%, rgba(13,148,136,.16),  transparent 60%),
+    radial-gradient(34vmax 28vmax at 50% 95%, rgba(45,212,191,.12), transparent 60%);
+}
+html[data-theme="dark"] body::before {
+  background:
+    radial-gradient(40vmax 32vmax at 12% 8%,  rgba(19,78,74,.24),  transparent 60%),
+    radial-gradient(36vmax 30vmax at 88% 18%, rgba(13,148,136,.20),  transparent 60%),
+    radial-gradient(34vmax 28vmax at 50% 95%, rgba(45,212,191,.14), transparent 60%);
+}
+
+/* ---------- Semana activa en la barra de paginación ---------- */
+.wk-pill[aria-current="true"] {
+  box-shadow: 0 10px 22px -8px rgba(13, 148, 136, .70);
+}
+
+/* ---------- Portada de cada semana (banner) ---------- */
+.paged .card-header {
+  background:
+    radial-gradient(60% 120% at 100%  0%, rgba(45, 212, 191, .35), transparent 60%),
+    radial-gradient(50% 120% at   0% 100%, rgba(19, 78, 74, .55), transparent 60%),
+    linear-gradient(130deg, #0c1a2e, #134e4a 45%, #0f766e 70%, #0d9488);
+}
+
+/* ---------- Tarjetas "anterior / siguiente" ---------- */
+.paged .wk-jump:hover {
+  box-shadow: 0 16px 30px -12px rgba(13, 148, 136, .65);
+}
+
+/* ---------- Capturas de laboratorio ---------- */
+.shot-card:hover {
+  box-shadow: 0 20px 40px -14px rgba(13, 148, 136, .40);
+}
+
+/* ---------- Bloques de código ---------- */
+pre { color: #2dd4bf; }
+
+/* ---------- Manchas de fondo decorativas ---------- */
+.bg-glow-1 { background: #9fd8ce; }
+.bg-glow-2 { background: #b7cfc8; }
+html[data-theme="dark"] .bg-glow-1 { background: #134e4a; }
+html[data-theme="dark"] .bg-glow-2 { background: #115e59; }
+
+/* ---------- Glitch del título (división RGB breve) ---------- */
+@keyframes glitch {
+  0%   { transform: translate(0, 0); text-shadow: none; }
+  20%  { transform: translate(-3px, 1px); text-shadow: 3px 0 #2dd4bf, -3px 0 #5eead4; }
+  40%  { transform: translate(3px, -1px); text-shadow: -3px 0 #2dd4bf, 3px 0 #5eead4; }
+  60%  { transform: translate(-2px, 0); text-shadow: 2px 1px #2dd4bf, -2px -1px #5eead4; }
+  80%  { transform: translate(2px, 1px); text-shadow: -2px 0 #2dd4bf, 2px 0 #5eead4; }
+  100% { transform: translate(0, 0); text-shadow: none; }
+}
+
+/* ═══════════════════════════════════════════════════════════════════════════
+   MOVIMIENTO — las pestañas internas del laboratorio (Captura/Código) no
+   tenían transición al cambiar; ahora entran con el mismo lenguaje que ya
+   usan las pestañas principales (Temas/Laboratorio/Reflexión vía .wk-enter).
+   ═══════════════════════════════════════════════════════════════════════════ */
+@keyframes tab-pop-in {
+  from { opacity: 0; transform: translateY(6px); }
+  to   { opacity: 1; transform: none; }
+}
+.lab-item.tab-pop {
+  animation: tab-pop-in .35s cubic-bezier(.2,.8,.2,1) both;
+}
+html[data-motion="reduce"] .tab-pop { animation: none !important; }
+@media (prefers-reduced-motion: reduce) {
+  .tab-pop { animation: none !important; }
+}
+
+/* ---------- Resumen superior: conteo con el mismo acento ---------- */
+.sum-card strong { font-variant-numeric: tabular-nums; }

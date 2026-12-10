@@ -122,26 +122,26 @@ html[data-theme="dark"] .reflect-weeks .wk { color: #0e1014; }
 
 /* Acento único: azul profundo (sin lila ni cian en modo claro) */
 html:not([data-theme="dark"]) {
-  --terracota: #1d4ed8;
-  --accent-amber: #0b2a6f;
+  --terracota: #0f766e;
+  --accent-amber: #134e4a;
   --bg-crema: #eef1f6;
-  --net-rgb: 29, 78, 216;
-  --net-rgb2: 11, 42, 111;
+  --net-rgb: 15, 118, 110;
+  --net-rgb2: 19, 78, 74;
 }
 
 /* Fondos: manchas de color casi imperceptibles */
 html:not([data-theme="dark"]) .bg-glow { opacity: 0.22; }
-html:not([data-theme="dark"]) .bg-glow-1 { background: #9db4e6; }
-html:not([data-theme="dark"]) .bg-glow-2 { background: #b8c4d9; }
+html:not([data-theme="dark"]) .bg-glow-1 { background: #9fd8ce; }
+html:not([data-theme="dark"]) .bg-glow-2 { background: #b7cfc8; }
 html:not([data-theme="dark"]) .blob {
-  background: linear-gradient(135deg, #0b2a6f, #1d4ed8);
+  background: linear-gradient(135deg, #134e4a, #0f766e);
   opacity: 0.16;
 }
 html:not([data-theme="dark"]) .hero-photo-card { background: #0b1226; }
 
-/* Nombre: degradado azul marino, sin violeta */
+/* Nombre: degradado verde azulado profundo, sin violeta */
 html:not([data-theme="dark"]) .underlined .nm {
-  background: linear-gradient(90deg, #0b2a6f, #1d4ed8, #0b2a6f);
+  background: linear-gradient(90deg, #134e4a, #0f766e, #134e4a);
   background-size: 250% 100%;
   -webkit-background-clip: text;
   background-clip: text;
@@ -152,7 +152,7 @@ html:not([data-theme="dark"]) .underlined .nm {
   background: #0a1020;
   color: #e8eefc;
   border: 0;
-  border-left: 3px solid #38bdf8;
+  border-left: 3px solid #2dd4bf;
   border-radius: 6px;
   padding: 0.4rem 0.9rem;
   font-family: var(--font-mono);

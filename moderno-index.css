@@ -3,25 +3,25 @@
    Va AL FINAL, después de index.css. Solo sobrescribe estilos.
    ========================================================================== */
 :root {
-  --g1: #0ea5e9;   /* sky-500 */
-  --g2: #06b6d4;   /* cyan-500 */
-  --g3: #10b981;   /* emerald-500 */
-  --g4: #3b82f6;   /* blue-500 */
-  --grad: linear-gradient(120deg, #0369a1, #0ea5e9 40%, #06b6d4 70%, #10b981);
-  --grad-btn: linear-gradient(120deg, #0284c7, #0ea5e9 50%, #06b6d4);
+  --g1: #0f766e;   /* teal-700 */
+  --g2: #0d9488;   /* teal-600 */
+  --g3: #14b8a6;   /* teal-500 */
+  --g4: #115e59;   /* teal-800 */
+  --grad: linear-gradient(120deg, #134e4a, #0f766e 40%, #0d9488 70%, #2dd4bf);
+  --grad-btn: linear-gradient(120deg, #115e59, #0f766e 50%, #0d9488);
   --glass: color-mix(in srgb, var(--bg-card) 72%, transparent);
-  --glass-edge: color-mix(in srgb, #0ea5e9 30%, transparent);
-  --glass-shadow: 0 12px 40px -14px rgba(6, 182, 212, .22);
+  --glass-edge: color-mix(in srgb, #0f766e 30%, transparent);
+  --glass-shadow: 0 12px 40px -14px rgba(13, 148, 136, .22);
 }
 html[data-theme="dark"] {
-  --g1: #38bdf8;   /* sky-400 */
-  --g2: #22d3ee;   /* cyan-400 */
-  --g3: #34d399;   /* emerald-400 */
-  --g4: #60a5fa;
-  --grad: linear-gradient(120deg, #0369a1, #38bdf8 40%, #22d3ee 70%, #34d399);
-  --grad-btn: linear-gradient(120deg, #0284c7, #38bdf8 50%, #22d3ee);
+  --g1: #2dd4bf;   /* teal-400 */
+  --g2: #5eead4;   /* teal-300 */
+  --g3: #0d9488;   /* teal-600 */
+  --g4: #99f6e4;   /* teal-200 */
+  --grad: linear-gradient(120deg, #0f766e, #2dd4bf 40%, #5eead4 70%, #99f6e4);
+  --grad-btn: linear-gradient(120deg, #115e59, #2dd4bf 50%, #5eead4);
   --glass: color-mix(in srgb, #0c1526 62%, transparent);
-  --glass-edge: rgba(34, 211, 238, .15);
+  --glass-edge: rgba(45, 212, 191, .15);
   --glass-shadow: 0 16px 44px -16px rgba(0, 0, 0, .75);
 }
 
@@ -29,16 +29,16 @@ html[data-theme="dark"] {
 body::before {
   content: ""; position: fixed; inset: -20vmax; z-index: 0; pointer-events: none;
   background:
-    radial-gradient(40vmax 30vmax at 10% 10%, rgba(3,105,161,.20), transparent 60%),
-    radial-gradient(36vmax 30vmax at 90% 30%, rgba(6,182,212,.14), transparent 60%),
-    radial-gradient(34vmax 26vmax at 40% 100%, rgba(16,185,129,.10), transparent 60%);
+    radial-gradient(40vmax 30vmax at 10% 10%, rgba(19,78,74,.20), transparent 60%),
+    radial-gradient(36vmax 30vmax at 90% 30%, rgba(13,148,136,.14), transparent 60%),
+    radial-gradient(34vmax 26vmax at 40% 100%, rgba(45,212,191,.10), transparent 60%);
   animation: aurora 28s ease-in-out infinite alternate;
 }
 html[data-theme="dark"] body::before {
   background:
-    radial-gradient(40vmax 30vmax at 10% 10%, rgba(3,105,161,.24), transparent 60%),
-    radial-gradient(36vmax 30vmax at 90% 30%, rgba(6,182,212,.18), transparent 60%),
-    radial-gradient(34vmax 26vmax at 40% 100%, rgba(16,185,129,.12), transparent 60%);
+    radial-gradient(40vmax 30vmax at 10% 10%, rgba(19,78,74,.24), transparent 60%),
+    radial-gradient(36vmax 30vmax at 90% 30%, rgba(13,148,136,.18), transparent 60%),
+    radial-gradient(34vmax 26vmax at 40% 100%, rgba(45,212,191,.12), transparent 60%);
 }
 @keyframes aurora { to { transform: translate3d(3vmax, -2vmax, 0) scale(1.08) rotate(2deg); } }
 main, .site-footer { position: relative; z-index: 1; }
@@ -72,12 +72,12 @@ main, .site-footer { position: relative; z-index: 1; }
 .btn-black, .btn-pill-dark, .btn-black-pill {
   background: var(--grad-btn) !important; color: #fff !important; border-color: transparent !important;
   background-size: 180% 100% !important; background-position: 0 0 !important;
-  box-shadow: 0 10px 24px -10px rgba(6, 182, 212, .55);
+  box-shadow: 0 10px 24px -10px rgba(13, 148, 136, .55);
   transition: background-position .5s ease, transform .2s ease, box-shadow .2s ease;
 }
 .btn-black:hover, .btn-pill-dark:hover, .btn-black-pill:hover {
   background-position: 100% 0 !important; transform: translateY(-2px);
-  box-shadow: 0 16px 30px -10px rgba(6, 182, 212, .65);
+  box-shadow: 0 16px 30px -10px rgba(13, 148, 136, .65);
 }
 .btn-outline-circle {
   background: var(--glass); border-color: var(--glass-edge);
@@ -104,7 +104,7 @@ main, .site-footer { position: relative; z-index: 1; }
 }
 .reflect-card:hover, .biblio-card:hover, .stat-box:hover {
   transform: translateY(-5px);
-  box-shadow: 0 22px 44px -16px rgba(6, 182, 212, .40);
+  box-shadow: 0 22px 44px -16px rgba(13, 148, 136, .40);
 }
 .tech-pill:hover, .area-chip:hover { transform: translateY(-2px); }
 
@@ -121,7 +121,7 @@ main, .site-footer { position: relative; z-index: 1; }
   mask: linear-gradient(#000 0 0) content-box exclude, linear-gradient(#000 0 0);
   opacity: .3; transition: opacity .35s ease; pointer-events: none;
 }
-.service-card:hover { transform: translateY(-8px); box-shadow: 0 26px 50px -18px rgba(6, 182, 212, .45); }
+.service-card:hover { transform: translateY(-8px); box-shadow: 0 26px 50px -18px rgba(13, 148, 136, .45); }
 .service-card:hover::before { opacity: 1; }
 
 /* ---------- Proyectos ---------- */
@@ -132,8 +132,8 @@ main, .site-footer { position: relative; z-index: 1; }
 }
 .project-card:hover {
   transform: translateY(-6px);
-  box-shadow: 0 24px 46px -18px rgba(6, 182, 212, .45);
-  border-color: color-mix(in srgb, #0ea5e9 55%, transparent) !important;
+  box-shadow: 0 24px 46px -18px rgba(13, 148, 136, .45);
+  border-color: color-mix(in srgb, #0f766e 55%, transparent) !important;
 }
 .project-thumb { overflow: hidden; border-radius: 14px; }
 .project-thumb img { transition: transform .6s cubic-bezier(.2,.8,.2,1); }
@@ -143,10 +143,10 @@ main, .site-footer { position: relative; z-index: 1; }
 }
 
 /* ---------- Cuaderno: barra y semanas ---------- */
-.nb-bar i { background: var(--grad) !important; box-shadow: 0 0 16px rgba(6, 182, 212, .5); }
+.nb-bar i { background: var(--grad) !important; box-shadow: 0 0 16px rgba(13, 148, 136, .5); }
 .nb-wk { border-radius: 16px; }
 .nb-wk.is-done { background: color-mix(in srgb, var(--bg-card) 55%, transparent); backdrop-filter: blur(8px); }
-.nb-wk.is-done:hover { border-color: #0ea5e9; box-shadow: 0 12px 24px -12px rgba(6, 182, 212, .55); }
+.nb-wk.is-done:hover { border-color: #0f766e; box-shadow: 0 12px 24px -12px rgba(13, 148, 136, .55); }
 
 /* ---------- Reflexión ---------- */
 .reflection-section li { transition: transform .25s ease; }
@@ -155,7 +155,7 @@ main, .site-footer { position: relative; z-index: 1; }
 
 /* ---------- Contacto ---------- */
 .cta-banner {
-  background: linear-gradient(135deg, rgba(3,105,161,.16), rgba(6,182,212,.16) 60%, rgba(16,185,129,.10)) !important;
+  background: linear-gradient(135deg, rgba(19,78,74,.16), rgba(13,148,136,.16) 60%, rgba(45,212,191,.10)) !important;
   border: 1px solid var(--glass-edge); backdrop-filter: blur(16px); -webkit-backdrop-filter: blur(16px);
   box-shadow: var(--glass-shadow);
 }
@@ -195,7 +195,7 @@ html[data-theme="dark"] #code-particles { opacity: .30; }
 /* ---------- La terminal se queda oscura, solo gana el brillo cian ---------- */
 .terminal {
   border-radius: 20px;
-  box-shadow: 0 24px 50px -20px rgba(3, 105, 161, .55), 0 0 0 1px rgba(6, 182, 212, .22);
+  box-shadow: 0 24px 50px -20px rgba(19, 78, 74, .55), 0 0 0 1px rgba(13, 148, 136, .22);
 }
 
 /* ---------- Aparición suave (clase heredada) ---------- */

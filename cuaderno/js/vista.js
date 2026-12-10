@@ -134,6 +134,12 @@
           t.setAttribute("aria-selected", String(on));
           t.tabIndex = on ? 0 : -1;
           items[i].hidden = !on;
+          // El panel que entra se nota: antes aparecía de golpe (solo hidden/visible).
+          if (on && !reduced()) {
+            items[i].classList.remove("tab-pop");
+            void items[i].offsetWidth; // reinicia la animación si se vuelve a elegir rápido
+            items[i].classList.add("tab-pop");
+          }
         });
         if (focus) {
           tabs[idx].focus();

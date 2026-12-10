@@ -82,6 +82,8 @@
     await cargarScript("cuaderno/js/semanas.js");
     await cargarScript("cuaderno/js/vista.js");
     await cargarScript("cuaderno/js/paginador.js");
+    // Al final, cuando ya existen los .sum-card del resumen
+    await cargarScript("cuaderno/js/pulido.js");
     document.documentElement.classList.add("semanas-listas");
   })();
 })();
