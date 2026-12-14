@@ -1,0 +1,303 @@
+<!-- Semana 15: se carga automáticamente en cuaderno.html (cuaderno/js/cargar.js) -->
+<li class="week-card" id="semana-15">
+        <div class="week-marker" aria-hidden="true">15</div>
+        <article class="card-body">
+          <header class="card-header">
+            <span class="week-label">REGISTRO SEMANAL</span>
+            <h2>Semana 15</h2>
+          </header>
+
+          <section class="section-block">
+            <h3>1. Descripción de temas aprendidos con mis propias palabras</h3>
+            <p class="hint">Esta semana no hubo clases de teoría porque coincidió con el parcial del curso práctico: el "tema" de la semana fue el parcial mismo, un sistema completo de órdenes de servicio para un taller mecánico (Caso 18), desarrollado en pareja con Edgar Gago.</p>
+            <div class="entry">
+
+              <details class="topic" open>
+                <summary>Máquina de estados con reglas de transición en el servidor, no en la pantalla</summary>
+                <div class="topic-body">
+                  <p>La orden pasa por <strong>12 estados</strong> (Recibido, Diagnóstico, Presupuestado, Aprobado/Rechazado, Esperando repuesto, En reparación, Control de calidad, Listo, Entregado, Entregado sin reparar, Anulada). Lo que aprendí no fue a dibujar el diagrama, sino a darme cuenta de que si la transición solo se controla deshabilitando un botón en React, cualquiera que llame directo a la API puede saltarse pasos. Por eso la tabla de transiciones válidas vive en el servicio de Django, no en el componente.</p>
+                  <div class="table-wrap"><table><thead><tr><th>Regla</th><th>Cómo se garantiza</th></tr></thead><tbody>
+                    <tr><td>No se repara sin aprobación del cliente</td><td>Tabla de transiciones de estado: "En reparación" solo es alcanzable desde "Aprobado"</td></tr>
+                    <tr><td>El administrador puede revertir</td><td>De "Listo" a "En reparación" y de "Entregado" a "Listo", siempre con un motivo obligatorio que queda en el historial</td></tr>
+                    <tr><td>Toda anulación queda trazada</td><td>Un estado "Anulada" propio, alcanzable desde varios puntos del flujo, nunca un borrado</td></tr>
+                  </tbody></table></div>
+                </div>
+              </details>
+
+              <details class="topic">
+                <summary>Reglas de negocio que de verdad se garantizan en PostgreSQL, no solo en el formulario</summary>
+                <div class="topic-body">
+                  <p>Antes pensaba que validar en el formulario de React ya era suficiente. Con las 12 reglas de negocio del Caso 18 entendí la diferencia entre <em>sugerir</em> una regla y <em>garantizarla</em>:</p>
+                  <div class="table-wrap"><table><thead><tr><th>Regla</th><th>Cómo se garantiza</th></tr></thead><tbody>
+                    <tr><td>Un vehículo no tiene dos órdenes abiertas a la vez</td><td>Restricción única condicional en PostgreSQL sobre <code>vehiculo_id</code> cuando el estado está "abierto"; dos pestañas creando la orden al mismo tiempo no pueden ganarle a la base de datos</td></tr>
+                    <tr><td>Una bahía admite un solo auto en reparación</td><td>Misma técnica: restricción única condicional sobre <code>bahia_id</code></td></tr>
+                    <tr><td>La reserva de stock es de todo o nada y no se repite</td><td>Transacción con <strong>bloqueo de filas</strong> (<code>select_for_update</code>): se descuenta el stock de todos los repuestos del presupuesto o de ninguno, y un <code>stock_descontado</code> booleano evita que un doble clic lo descuente dos veces</td></tr>
+                    <tr><td>El precio se copia al cotizar</td><td>El precio del repuesto se guarda en la línea de la orden (<code>OrdenRepuesto.precio</code>), no se recalcula después; si el repuesto sube de precio mañana, el presupuesto de hoy no cambia</td></tr>
+                    <tr><td>La placa se normaliza</td><td><code>abc-123</code> y <code>ABC 123</code> deben reconocerse como la misma placa; la normalización corre en el servicio, antes de guardar o buscar</td></tr>
+                  </tbody></table></div>
+                  <p>La idea que más se quedó: una restricción de base de datos no se puede "olvidar" ni saltarse con una petición hecha a mano desde Postman, a diferencia de una validación que solo vive en el cliente.</p>
+                </div>
+              </details>
+
+              <details class="topic">
+                <summary>Un enlace público seguro para el cliente, sin cuenta ni contraseña</summary>
+                <div class="topic-body">
+                  <p>El cliente no tiene usuario: aprueba o rechaza su presupuesto desde un enlace en su celular. Lo interesante fue todo lo que hay que cuidar para que "sin login" no signifique "sin seguridad":</p>
+                  <ul>
+                    <li>El enlace usa un <strong>token aleatorio</strong>, nunca la placa ni un número correlativo de orden (si fuera correlativo, cambiar el número en la URL dejaría ver órdenes de otros clientes).</li>
+                    <li>Un <strong>serializador independiente</strong> para la vista pública: nunca expone nombre completo, teléfono, DNI ni notas internas del taller, solo lo que el cliente necesita decidir.</li>
+                    <li>Confirmación con los <strong>4 últimos dígitos del celular</strong>, con bloqueo de 15 minutos tras 5 intentos fallidos (código HTTP 429 con <code>Retry-After</code>).</li>
+                    <li>El enlace <strong>vence a los 7 días</strong> de generado el presupuesto (código 410 si ya venció).</li>
+                  </ul>
+                </div>
+              </details>
+
+              <details class="topic">
+                <summary>Una API con un formato de error único y una arquitectura de despliegue distribuida</summary>
+                <div class="topic-body">
+                  <p>Todas las respuestas de error del backend tienen la misma forma (<code>codigo</code>, <code>mensaje</code>, <code>detalle</code>), lo que permitió que React mostrara el mensaje correcto sin repetir en el frontend la lógica de cada regla de negocio. Los códigos HTTP también se usaron con intención: 409 para conflicto de reglas (bahía ocupada, orden duplicada), 410 para enlace vencido, 429 para demasiados intentos.</p>
+                  <p>Para el despliegue, en vez de un solo servidor, el sistema quedó repartido en 4 servicios independientes: la interfaz en <strong>Cloudflare Pages</strong>, la API Django en <strong>Render</strong>, la base de datos en <strong>Aiven</strong> (PostgreSQL administrado con SSL) y un monitor en <strong>UptimeRobot</strong> que llama a <code>/api/salud/</code> cada 12 minutos para que el plan gratuito de Render no suspenda el servicio por inactividad. Entender que cada proveedor necesita sus propias variables de entorno (dominios permitidos, orígenes CORS, cadena de conexión) y que ninguna credencial va al repositorio fue tan importante como el código mismo.</p>
+                </div>
+              </details>
+
+            </div>
+          </section>
+
+          <section class="section-block">
+            <h3>2. Ejercicios de laboratorio - Resultados</h3>
+            <dl class="lab-grid">
+
+              <div class="lab-item span-full"><dt>Ejercicio</dt><dd>
+                <p><strong>Parcial práctico — Caso 18: Sistema de Órdenes de Servicio, Diagnóstico y Seguimiento para Talleres Mecánicos</strong> (trabajo en pareja con Gago Uribe Edgar Robert). Sistema web completo para la Mecánica Automotriz Todo Racing (El Tambo, Huancayo): API REST en Django REST Framework + PostgreSQL y una interfaz en React que cubre todo el flujo del taller, desde la recepción del vehículo por placa hasta la entrega, con presupuesto aprobado por el cliente desde su celular, reserva de stock, estados con línea de tiempo, indicadores por bahía, alertas, catálogos y constancia imprimible.</p>
+              </dd></div>
+
+              <div class="lab-item span-full"><dt>Procedimiento</dt><dd>
+                <ol>
+                  <li><strong>Análisis:</strong> se definieron 3 roles (administrador, recepción, mecánico) con permisos distintos por acción, 11 requisitos funcionales y 12 reglas de negocio con su mecanismo de control, y se diseñó el diagrama de estados de la orden (12 estados).</li>
+                  <li><strong>Diseño:</strong> arquitectura en capas (React → vistas/serializadores/permisos de DRF → servicios con las reglas de negocio → modelos ORM → PostgreSQL), modelo de datos con <code>Orden</code> como entidad central relacionada a <code>Vehiculo</code>, <code>Cliente</code>, <code>Mecanico</code>, <code>Bahia</code>, <code>Repuesto</code>, <code>ManoObra</code>, <code>HistorialEstado</code>, <code>MovimientoStock</code> y <code>Auditoria</code>, y diseño editorial propio (fondo crema, tinta casi negra, un solo color de acento para lo urgente, tipografía Hanken Grotesk + Fira Mono).</li>
+                  <li><strong>Reparto:</strong> Edgar se encargó del servidor (modelos, migraciones, servicios, API, permisos, datos de demostración y pruebas, además de alertas/catálogos/constancia en la fase final); yo me encargué de la interfaz completa en React (tema visual, ingreso, lista y tablero, nueva orden, detalle, seguimiento del cliente, indicadores, vistas según el rol, historial, animaciones y fotografías).</li>
+                  <li><strong>Flujo de trabajo:</strong> <code>main</code> siempre estable; cada tarea en una rama corta con prefijo (<code>feat/</code>, <code>fix/</code>, <code>docs/</code>), commits pequeños, Pull Request revisado por el compañero antes de unir — 32 Pull Requests en total, sin un solo <code>git push</code> directo a <code>main</code>, avisados por WhatsApp con el enlace y qué revisar.</li>
+                  <li><strong>Construcción del backend:</strong> proyecto Django <code>taller</code> con modelos y migración inicial, formato único de error, grupos de roles y login por token, endpoints de órdenes/búsqueda de vehículos/totales y semáforo de atraso, estados y asignación, presupuesto con repuestos y mano de obra, catálogos de lectura, permisos por rol en la API.</li>
+                  <li><strong>Construcción del frontend:</strong> estructura con React 19 + Vite 8, Tailwind CSS 4, shadcn/ui y cliente de API con axios; pantalla de ingreso, lista y tablero de órdenes, formulario de nueva orden, detalle de la orden, seguimiento público del cliente, indicadores con Recharts, vistas que cambian según el rol que inició sesión, historial del vehículo por placa, animaciones con Motion y las dos fotografías (Pexels, acreditadas en el README).</li>
+                  <li><strong>Pruebas:</strong> <code>python manage.py test taller</code> — 287 pruebas automatizadas sobre cálculos, errores, inicio de sesión, órdenes, presupuesto, seguimiento público, cierre, catálogos, alertas, indicadores, permisos y restricciones de la base de datos, todas con resultado correcto.</li>
+                  <li><strong>Ensayo del flujo de atención:</strong> con los datos de demostración recargados, se recorrió el sistema como lo haría el taller con una orden nueva (placa <code>ENS001</code>): registro, diagnóstico y presupuesto de S/ 230.00, aprobación desde el enlace con el código del celular, reparación, control de calidad, entrega con nombre y DNI, y revisión del historial y los indicadores — los 7 casos del ensayo salieron conformes.</li>
+                  <li><strong>Despliegue:</strong> rama <code>deploy</code> aparte para no tocar la etiqueta <code>v3</code> de entrega en <code>main</code>; interfaz publicada en Cloudflare Pages, API en Render con Gunicorn y WhiteNoise, base de datos administrada en Aiven con SSL, y monitor HTTP en UptimeRobot contra <code>/api/salud/</code>.</li>
+                </ol>
+              </dd></div>
+
+              <div class="lab-item span-full"><dt>Resultado</dt><dd>
+                <p>Sistema funcionando de punta a punta: ingreso con roles distintos, lista de órdenes con semáforo de atraso y vista de tablero por estado, formulario de recepción con checklist/kilometraje/daños/objetos dejados, presupuesto con base + IGV (18%) + total calculados por el servidor (S/ 194.92 + S/ 35.08 = S/ 230.00 en el caso de ensayo), seguimiento público donde el cliente aprueba desde su celular, entrega que exige nombre y DNI de 8 dígitos, historial de visitas por placa, indicadores de tiempo por bahía, alertas de stock bajo y presupuestos sin respuesta, catálogos administrables, constancia imprimible, y las 287 pruebas automatizadas pasando en la rama <code>main</code>. El sistema quedó publicado en producción: interfaz en <code>proyectofinalasignaturadaw.pages.dev</code> y API en <code>todo-racing-api.onrender.com</code>, con el monitor de UptimeRobot activo.</p>
+              </dd></div>
+
+              <div class="lab-item span-full"><dt>Observaciones</dt><dd>
+                <p>Las tildes de la migración inicial se guardaron mal codificadas; se detectó en la revisión del Pull Request, se corrigió y se comprobó que no quedaran migraciones pendientes antes de seguir. <code>npm run dev</code> fallaba con <code>ENOENT</code> al no encontrar <code>package.json</code> porque se ejecutaba fuera de la carpeta <code>frontend</code> — el error de Node no decía eso directamente, hubo que leer el log completo para entender que el comando se ejecuta dentro de esa carpeta. El navegador rechazaba la conexión a <code>localhost</code> cuando el servidor de Django o el de Vite no estaban corriendo en su propia terminal: hay que mantener las dos terminales encendidas a la vez.</p>
+                <p>Dos Pull Requests se unieron por error a ramas intermedias en vez de a <code>main</code>; desde entonces se verificó siempre la rama de destino antes de confirmar el <em>merge</em>. La constancia imprimible no tenía al inicio la dirección completa ni el teléfono del taller — se centralizaron esos datos de contacto en un Pull Request aparte. Y en 360 px (celular angosto) una pestaña de catálogos quedaba oculta fuera de la pantalla; se resolvió dejando que las pestañas pasen a una segunda línea en vez de desbordar.</p>
+                <div class="table-wrap"><table><caption>Repositorio de la semana 15</caption><thead><tr><th>Trabajo</th><th>Enlace</th></tr></thead><tbody>
+                  <tr><td>Parcial práctico (pareja) — Todo Racing: Sistema de Órdenes de Servicio</td><td><a href="https://github.com/E5gar/ProyectoFinalAsignaturaDAW" target="_blank" rel="noopener">E5gar/ProyectoFinalAsignaturaDAW</a></td></tr>
+                </tbody></table></div>
+              </dd></div>
+
+              <div class="lab-item span-full"><dt>Evidencia</dt><dd>
+                <ul>
+                  <li>Código fuente: <a href="https://github.com/E5gar/ProyectoFinalAsignaturaDAW" target="_blank" rel="noopener">github.com/E5gar/ProyectoFinalAsignaturaDAW</a></li>
+                  <li>Aplicación web desplegada: <a href="https://proyectofinalasignaturadaw.pages.dev" target="_blank" rel="noopener">proyectofinalasignaturadaw.pages.dev</a></li>
+                  <li>API desplegada: <a href="https://todo-racing-api.onrender.com" target="_blank" rel="noopener">todo-racing-api.onrender.com</a></li>
+                  <li>Informe del parcial (PDF): <a href="assets/Sem15/Caso18_Sistema_Ordenes_Servicio_TodoRacing.pdf" target="_blank" rel="noopener">Caso 18 — Sistema de Órdenes de Servicio, Diagnóstico y Seguimiento para Talleres Mecánicos</a></li>
+                </ul>
+              </dd></div>
+
+              <div class="lab-item span-full"><dt>Capturas</dt><dd>
+                <ol class="shots" aria-label="Capturas del sistema Todo Racing">
+                  <li><figure class="shot-card">
+                    <a class="shot-link" href="assets/Sem15/s15_01_ingreso_claro.jpg" target="_blank" rel="noopener"><img src="assets/Sem15/s15_01_ingreso_claro.jpg" alt="Pantalla de ingreso del personal en modo claro, con usuario, contraseña y una fotografía del taller." loading="lazy" /></a>
+                    <figcaption>Pantalla de ingreso del personal, modo claro.</figcaption>
+                  </figure></li>
+                  <li><figure class="shot-card">
+                    <a class="shot-link" href="assets/Sem15/s15_02_ingreso_oscuro.jpg" target="_blank" rel="noopener"><img src="assets/Sem15/s15_02_ingreso_oscuro.jpg" alt="La misma pantalla de ingreso en modo oscuro." loading="lazy" /></a>
+                    <figcaption>La misma pantalla en modo oscuro.</figcaption>
+                  </figure></li>
+                  <li><figure class="shot-card">
+                    <a class="shot-link" href="assets/Sem15/s15_03_lista_semaforo.jpg" target="_blank" rel="noopener"><img src="assets/Sem15/s15_03_lista_semaforo.jpg" alt="Lista de órdenes de servicio con cinta de estados y semáforo de atraso (a tiempo, atrasada)." loading="lazy" /></a>
+                    <figcaption>Lista de órdenes con semáforo de atraso.</figcaption>
+                  </figure></li>
+                  <li><figure class="shot-card">
+                    <a class="shot-link" href="assets/Sem15/s15_04_tablero.jpg" target="_blank" rel="noopener"><img src="assets/Sem15/s15_04_tablero.jpg" alt="Vista de tablero con las órdenes abiertas agrupadas en columnas por estado." loading="lazy" /></a>
+                    <figcaption>Vista de tablero, órdenes agrupadas por estado.</figcaption>
+                  </figure></li>
+                  <li><figure class="shot-card">
+                    <a class="shot-link" href="assets/Sem15/s15_05_presupuesto_igv.jpg" target="_blank" rel="noopener"><img src="assets/Sem15/s15_05_presupuesto_igv.jpg" alt="Presupuesto con repuestos y mano de obra, mostrando base, IGV y total." loading="lazy" /></a>
+                    <figcaption>Presupuesto con base, IGV y total calculados por el servidor.</figcaption>
+                  </figure></li>
+                  <li><figure class="shot-card">
+                    <a class="shot-link" href="assets/Sem15/s15_06_seguimiento_cliente.jpg" target="_blank" rel="noopener"><img src="assets/Sem15/s15_06_seguimiento_cliente.jpg" alt="Vista pública de seguimiento del cliente, con el estado del vehículo y el enlace para aprobar el presupuesto." loading="lazy" /></a>
+                    <figcaption>Seguimiento público: el cliente aprueba desde su celular.</figcaption>
+                  </figure></li>
+                  <li><figure class="shot-card">
+                    <a class="shot-link" href="assets/Sem15/s15_07_entrega_dni.jpg" target="_blank" rel="noopener"><img src="assets/Sem15/s15_07_entrega_dni.jpg" alt="Cuadro de entrega del vehículo pidiendo el nombre y el DNI de la persona que recoge." loading="lazy" /></a>
+                    <figcaption>Entrega del vehículo: se exige nombre y DNI.</figcaption>
+                  </figure></li>
+                </ol>
+              </dd></div>
+
+              <div class="lab-item span-full"><dt>Código</dt><dd>
+                <ol class="code-files">
+
+                  <li><figure class="code-file">
+                    <figcaption>taller/servicios.py — Normalización de placa y transición de estado validada</figcaption>
+<pre><code class="language-python">def normalizar_placa(valor: str) -> str:
+    # "abc-123" y "ABC 123" deben guardarse y buscarse como la misma placa
+    return "".join(c for c in valor.upper() if c.isalnum())
+
+TRANSICIONES = {
+    "RECIBIDO": {"DIAGNOSTICO", "ANULADA"},
+    "DIAGNOSTICO": {"PRESUPUESTADO", "ANULADA"},
+    "PRESUPUESTADO": {"APROBADO", "RECHAZADO", "ANULADA"},
+    "APROBADO": {"EN_REPARACION", "ESPERANDO_REPUESTO", "ANULADA"},
+    "ESPERANDO_REPUESTO": {"EN_REPARACION", "ANULADA"},
+    "EN_REPARACION": {"CONTROL_CALIDAD"},
+    "CONTROL_CALIDAD": {"LISTO", "EN_REPARACION"},
+    "LISTO": {"ENTREGADO", "EN_REPARACION"},
+    "ENTREGADO": {"LISTO"},  # solo administrador, con motivo
+}
+
+def cambiar_estado(orden, nuevo_estado, usuario, motivo=""):
+    if nuevo_estado not in TRANSICIONES.get(orden.estado, set()):
+        raise ReglaDeNegocioError(
+            codigo="TRANSICION_INVALIDA",
+            mensaje=f"No se puede pasar de {orden.estado} a {nuevo_estado}.",
+        )
+    HistorialEstado.objects.create(
+        orden=orden, estado_anterior=orden.estado, estado_nuevo=nuevo_estado,
+        usuario_actor=usuario, motivo=motivo,
+    )
+    orden.estado = nuevo_estado
+    orden.save(update_fields=["estado", "version"])</code></pre>
+                  </figure></li>
+
+                  <li><figure class="code-file">
+                    <figcaption>taller/models.py — Restricciones únicas condicionales (bahía y vehículo)</figcaption>
+<pre><code class="language-python">class Orden(models.Model):
+    vehiculo = models.ForeignKey(Vehiculo, on_delete=models.PROTECT)
+    bahia = models.ForeignKey(Bahia, null=True, blank=True, on_delete=models.SET_NULL)
+    estado = models.CharField(max_length=20, choices=Estado.choices)
+    version = models.PositiveIntegerField(default=1)  # para ediciones concurrentes
+    intentos_fallidos = models.PositiveSmallIntegerField(default=0)
+    bloqueado_hasta = models.DateTimeField(null=True, blank=True)
+
+    class Meta:
+        constraints = [
+            models.UniqueConstraint(
+                fields=["vehiculo"], condition=Q(estado__in=ESTADOS_ABIERTOS),
+                name="un_vehiculo_sin_orden_abierta_duplicada",
+            ),
+            models.UniqueConstraint(
+                fields=["bahia"], condition=Q(estado="EN_REPARACION"),
+                name="una_bahia_un_auto_en_reparacion",
+            ),
+        ]</code></pre>
+                  </figure></li>
+
+                  <li><figure class="code-file">
+                    <figcaption>taller/servicios.py — Reserva de stock con bloqueo de filas (todo o nada)</figcaption>
+<pre><code class="language-python">@transaction.atomic
+def reservar_stock(orden):
+    items = (OrdenRepuesto.objects
+             .select_for_update()
+             .filter(orden=orden, decision="APROBADO", stock_descontado=False))
+
+    repuestos = (Repuesto.objects
+                 .select_for_update()
+                 .filter(id__in=items.values("repuesto_id")))
+    por_id = {r.id: r for r in repuestos}
+
+    for item in items:
+        repuesto = por_id[item.repuesto_id]
+        if repuesto.stock < item.cantidad:
+            raise ReglaDeNegocioError(
+                codigo="SIN_STOCK", mensaje=f"No hay stock de {repuesto.nombre}.",
+            )
+
+    for item in items:
+        repuesto = por_id[item.repuesto_id]
+        repuesto.stock -= item.cantidad
+        repuesto.save(update_fields=["stock"])
+        MovimientoStock.objects.create(
+            repuesto=repuesto, orden=orden, tipo="SALIDA",
+            cantidad=item.cantidad, motivo="Reserva por presupuesto aprobado",
+        )
+        item.stock_descontado = True
+        item.save(update_fields=["stock_descontado"])</code></pre>
+                  </figure></li>
+
+                  <li><figure class="code-file">
+                    <figcaption>taller/views_publico.py — Enlace público con token, intentos y vencimiento</figcaption>
+<pre><code class="language-python">class SeguimientoPublicoView(APIView):
+    permission_classes = [AllowAny]  # sin sesión: el token es la credencial
+
+    def get(self, request, token):
+        orden = get_object_or_404(Orden, token_publico=token)
+        if orden.presupuesto_vencido():
+            return error_response("ENLACE_VENCIDO", "El presupuesto ya venció.", status=410)
+        return Response(SeguimientoPublicoSerializer(orden).data)  # sin nombre/telefono/DNI
+
+    def post(self, request, token):
+        orden = get_object_or_404(Orden, token_publico=token)
+        if orden.bloqueado_hasta and orden.bloqueado_hasta > timezone.now():
+            return error_response("DEMASIADOS_INTENTOS", "Intenta de nuevo más tarde.",
+                                   status=429, headers={"Retry-After": "900"})
+
+        ultimos_4 = orden.cliente.telefono[-4:]
+        if request.data.get("codigo") != ultimos_4:
+            orden.intentos_fallidos += 1
+            if orden.intentos_fallidos >= 5:
+                orden.bloqueado_hasta = timezone.now() + timedelta(minutes=15)
+            orden.save(update_fields=["intentos_fallidos", "bloqueado_hasta"])
+            return error_response("CODIGO_INCORRECTO", "Código incorrecto.", status=400)
+
+        decidir_items_presupuesto(orden, request.data.get("decisiones", []))
+        return Response(SeguimientoPublicoSerializer(orden).data)</code></pre>
+                  </figure></li>
+
+                  <li><figure class="code-file">
+                    <figcaption>taller/views.py — Formato único de error y ruta de salud para el monitor</figcaption>
+<pre><code class="language-python">class ReglaDeNegocioError(Exception):
+    def __init__(self, codigo, mensaje, detalle=None, status=409):
+        self.codigo, self.mensaje, self.detalle, self.status = codigo, mensaje, detalle or {}, status
+
+def manejador_excepciones(exc, context):
+    if isinstance(exc, ReglaDeNegocioError):
+        return Response(
+            {"codigo": exc.codigo, "mensaje": exc.mensaje, "detalle": exc.detalle},
+            status=exc.status,
+        )
+    return exception_handler(exc, context)
+
+@api_view(["GET"])
+@permission_classes([AllowAny])
+def salud(request):
+    # Consultado por UptimeRobot cada 12 min para que Render no suspenda el servicio
+    return Response({"estado": "ok"})</code></pre>
+                  </figure></li>
+
+                </ol>
+              </dd></div>
+
+            </dl>
+          </section>
+
+          <section class="section-block">
+            <h3>3. Reflexión sobre lo aprendido</h3>
+            <div class="reflect-block">
+              <h4>¿Qué aprendí?</h4>
+              <p>Como esta semana no hubo clases de teoría, el aprendizaje salió completamente de construir el parcial. Lo que más me quedó fue la diferencia entre que una regla "se vea" cumplida en la interfaz y que esté <em>garantizada</em>: una restricción única condicional en PostgreSQL o un <code>select_for_update</code> dentro de una transacción no se pueden saltar con una petición hecha a mano, mientras que una validación que solo vive en el formulario de React sí. También aprendí a diseñar un enlace público pensando en quien no tiene cuenta: un token aleatorio en vez de la placa, un serializador que nunca expone datos personales, y límites de intentos y de tiempo para que "sin login" no sea sinónimo de "sin seguridad".</p>
+              <p>En el despliegue entendí que publicar en la nube no es "subir el código a un servidor", sino repartir responsabilidades entre proveedores distintos (interfaz, API, base de datos, monitoreo) y que cada uno necesita sus propias variables de entorno y su propia noción de qué dominio tiene permitido llamarlo. El monitor de UptimeRobot fue la pieza que menos esperaba necesitar: sin él, el plan gratuito de Render apaga el servicio por inactividad y la primera persona que entra se queda esperando mientras arranca de nuevo.</p>
+            </div>
+            <div class="reflect-block">
+              <h4>¿Cómo aprendí?</h4>
+              <p>Trabajar en pareja con ramas cortas y Pull Request obligatorio cambió cómo escribo código: saber que Edgar iba a revisar cada cambio antes de llegar a <code>main</code> me hizo dejar cada pieza probada antes de pedir la revisión, y revisar las suyas me enseñó a leer una migración con la misma atención que una vista. El error de las tildes mal codificadas en la primera migración se encontró precisamente así, en una revisión cruzada, no corriendo la aplicación.</p>
+              <p>Las 287 pruebas automatizadas y el ensayo final del flujo de atención (registrar la orden ENS001, aprobarla, repararla y entregarla sin encontrar fallas) fueron la forma más convincente de comprobar que el sistema de verdad funcionaba de punta a punta, en vez de confiar en que "se veía bien" en una sola pantalla. Y los errores pequeños —el <code>npm run dev</code> fallando por ejecutarse fuera de la carpeta <code>frontend</code>, la conexión rechazada cuando me olvidaba de dejar el servidor de Django encendido en su propia terminal— terminaron enseñándome más sobre cómo encajan las piezas del proyecto que cualquier lectura sobre el tema.</p>
+            </div>
+          </section>
+
+        </article>
+</li>
