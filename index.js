@@ -59,6 +59,31 @@
       .catch(() => {});
   }
 
+  /* ---------- 2b. Vista previa del CV antes de descargarlo ----------
+     El botón sigue siendo un enlace de descarga: sin JavaScript (o sin soporte de <dialog>) descarga directo. */
+  const cvDlg = document.getElementById("cv-preview");
+  if (cvBtn && cvDlg && typeof cvDlg.showModal === "function") {
+    const page = cvDlg.querySelector(".cvp-page");
+    const root = document.documentElement;
+
+    const abrir = (e) => {
+      e.preventDefault();
+      if (page && !page.getAttribute("src")) {            // la imagen se pide recién al abrir
+        page.srcset = page.dataset.srcset;
+        page.src = page.dataset.src;
+      }
+      root.classList.add("cvp-open");
+      cvDlg.showModal();
+      cvDlg.querySelector(".cvp-body").scrollTop = 0;
+    };
+    const cerrar = () => cvDlg.close();
+
+    cvBtn.addEventListener("click", abrir);
+    cvDlg.querySelector(".cvp-close").addEventListener("click", cerrar);
+    cvDlg.addEventListener("click", (e) => { if (e.target === cvDlg) cerrar(); });   // clic fuera de la ventana
+    cvDlg.addEventListener("close", () => root.classList.remove("cvp-open"));
+  }
+
   /* ---------- 3. Avance del cuaderno (se calcula solo) ---------- */
   const esc = (t) => String(t).replace(/[&<>]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;" }[c]));
   const pad = (n) => String(n).padStart(2, "0");

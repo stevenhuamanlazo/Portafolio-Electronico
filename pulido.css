@@ -798,3 +798,114 @@ html[data-theme="dark"] .cv-creds-list b { color: var(--g2, #5eead4); }
 /* Botón "Descargar CV": a todo el ancho, con LinkedIn y GitHub debajo */
 .cv-actions #cv-download { flex-basis: 100%; justify-content: center; text-align: center; }
 .cv-actions .btn-outline-circle { flex: 1; justify-content: center; text-align: center; }
+
+/* ═══════════════════════════════════════════════════════════════════════════
+   CV — acabado profesional: una sola familia de color (el verde azulado de la
+   marca) en toda la tarjeta, datos con íconos y jerarquía más limpia.
+   ═══════════════════════════════════════════════════════════════════════════ */
+.cv-card { --pl-a: #0f766e; --pl-b: #0d9488; --pl-c: #0f766e; --pl-d: #115e59; }
+html[data-theme="dark"] .cv-card { --pl-a: #2dd4bf; --pl-b: #5eead4; --pl-c: #2dd4bf; --pl-d: #99f6e4; }
+
+/* Nombre y rol: el rol pasa a bloque para controlar su interlineado */
+.cv-id div > strong { font-size: 0.98rem; letter-spacing: -0.005em; }
+.cv-id div > span { display: block; margin-top: 0.2rem; line-height: 1.35; }
+
+/* Métricas: el número romano del ciclo con el mismo peso que las cifras */
+.cv-metrics b { font-variant-numeric: tabular-nums; letter-spacing: 0.01em; }
+
+/* Datos con ícono a la izquierda */
+.cv-facts { gap: 0.7rem; }
+.cv-facts div { position: relative; padding-left: 2.55rem; min-height: 2.1rem; }
+.cv-facts dt svg {
+  position: absolute; left: 0; top: 0.1rem; width: 1.95rem; height: 1.95rem; padding: 0.42rem;
+  border-radius: 9px; color: var(--g1, #0f766e);
+  background: color-mix(in srgb, var(--g1, #0f766e) 11%, transparent);
+  border: 1px solid color-mix(in srgb, var(--g1, #0f766e) 20%, transparent);
+}
+html[data-theme="dark"] .cv-facts dt svg { color: var(--g2, #5eead4); }
+.cv-facts dd { line-height: 1.35; }
+
+/* Botón principal con ícono */
+.cv-actions #cv-download { display: inline-flex; align-items: center; gap: 0.5rem; }
+.cv-actions #cv-download svg { width: 17px; height: 17px; flex: none; }
+
+/* Chips del énfasis: neutros con borde de marca, sin el lila */
+.cv-areas .cv-chips span {
+  background: color-mix(in srgb, var(--g1, #0f766e) 7%, var(--bg-card));
+  border-color: color-mix(in srgb, var(--g1, #0f766e) 22%, var(--border));
+  color: var(--text-dark);
+}
+
+/* ═══════════════════════════════════════════════════════════════════════════
+   VISTA PREVIA DEL CV — visor tipo documento antes de descargar
+   ═══════════════════════════════════════════════════════════════════════════ */
+html.cvp-open { overflow: hidden; }
+.cvp {
+  position: fixed; inset: 0; margin: auto;   /* el reinicio global de márgenes anula el centrado nativo */
+  width: min(900px, 94vw); height: min(94vh, 1200px); max-width: none; max-height: none;
+  padding: 0; border: 0; border-radius: 18px; overflow: hidden;
+  background: #121a19; color: #e8efed;
+  box-shadow: 0 40px 90px -30px rgba(0,0,0,.7);
+}
+.cvp[open] { display: flex; flex-direction: column; animation: cvp-in .28s cubic-bezier(.2,.8,.2,1); }
+.cvp::backdrop { background: rgba(5, 12, 11, .72); backdrop-filter: blur(6px); -webkit-backdrop-filter: blur(6px); }
+@keyframes cvp-in { from { opacity: 0; transform: translateY(14px) scale(.985); } to { opacity: 1; transform: none; } }
+
+.cvp-bar {
+  display: flex; align-items: center; justify-content: space-between; gap: 1rem;
+  padding: 0.85rem 0.95rem 0.85rem 1.15rem; flex: none;
+  background: #18211f; border-bottom: 1px solid rgba(255,255,255,.07);
+}
+.cvp-info { display: flex; align-items: center; gap: 0.8rem; min-width: 0; }
+.cvp-file {
+  flex: none; display: grid; place-items: center; width: 38px; height: 44px; border-radius: 6px;
+  font: 800 0.62rem var(--font-mono, ui-monospace, monospace); letter-spacing: .06em; color: #fff;
+  background: linear-gradient(160deg, #0d9488, #115e59);
+  clip-path: polygon(0 0, 72% 0, 100% 22%, 100% 100%, 0 100%);
+}
+.cvp-info strong { display: block; font: 700 0.9rem/1.25 var(--font-sans); color: #f3f7f6; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.cvp-info small { display: block; margin-top: 0.15rem; font: 500 0.7rem var(--font-mono, ui-monospace, monospace); letter-spacing: .03em; color: #9fb3ae; }
+
+.cvp-actions { display: flex; align-items: center; gap: 0.5rem; flex: none; }
+.cvp-btn {
+  display: inline-flex; align-items: center; gap: 0.45rem; min-height: 40px; padding: 0 1rem;
+  border-radius: 10px; font: 700 0.82rem var(--font-sans); text-decoration: none;
+  transition: background .2s ease, transform .2s ease, border-color .2s ease;
+}
+.cvp-btn svg { width: 17px; height: 17px; }
+.cvp-btn--ghost { color: #d5e2df; border: 1px solid rgba(255,255,255,.14); }
+.cvp-btn--ghost:hover { border-color: rgba(255,255,255,.32); background: rgba(255,255,255,.05); }
+.cvp-btn--primary { color: #04201d; background: linear-gradient(120deg, #2dd4bf, #5eead4); box-shadow: 0 8px 20px -10px rgba(45,212,191,.8); }
+.cvp-btn--primary:hover { transform: translateY(-1px); }
+.cvp-close {
+  display: grid; place-items: center; width: 40px; height: 40px; border-radius: 10px; cursor: pointer;
+  color: #c9d6d3; background: transparent; border: 1px solid transparent;
+}
+.cvp-close svg { width: 19px; height: 19px; }
+.cvp-close:hover { background: rgba(255,255,255,.07); color: #fff; }
+.cvp-btn:focus-visible, .cvp-close:focus-visible { outline: 2px solid #5eead4; outline-offset: 2px; }
+
+.cvp-body {
+  flex: 1; overflow: auto; overscroll-behavior: contain; padding: clamp(1rem, 3vw, 2rem);
+  background: radial-gradient(120% 80% at 50% 0%, #1d2826 0%, #101615 70%);
+}
+.cvp-page {
+  display: block; width: 100%; max-width: 760px; height: auto; margin: 0 auto;
+  background: #fff; border-radius: 3px;
+  box-shadow: 0 2px 0 rgba(255,255,255,.04), 0 24px 60px -20px rgba(0,0,0,.85);
+}
+
+@media (max-width: 700px) {
+  .cvp { width: 100vw; height: 100dvh; border-radius: 0; }
+  .cvp-bar { display: grid; grid-template-columns: 1fr 1fr auto; gap: 0.75rem 0.5rem; padding: 0.75rem; }
+  .cvp-actions { display: contents; }
+  .cvp-info { grid-column: 1 / 3; grid-row: 1; gap: 0.65rem; }
+  .cvp-close { grid-column: 3; grid-row: 1; align-self: start; }
+  .cvp-btn--ghost { grid-column: 1; grid-row: 2; }
+  .cvp-btn--primary { grid-column: 2 / 4; grid-row: 2; }
+  .cvp-btn { justify-content: center; white-space: nowrap; padding: 0 0.6rem; font-size: 0.8rem; }
+  .cvp-file { width: 32px; height: 38px; }
+  .cvp-info strong { white-space: normal; font-size: 0.84rem; }
+  .cvp-info small { font-size: 0.64rem; letter-spacing: 0; }
+}
+@media (prefers-reduced-motion: reduce) { .cvp[open] { animation: none; } }

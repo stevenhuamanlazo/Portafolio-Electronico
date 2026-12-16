@@ -280,19 +280,19 @@
             <p class="cv-status"><i aria-hidden="true"></i> Disponible para prácticas</p>
 
             <ul class="cv-metrics" aria-label="Resumen">
-              <li><b data-sem-total>16</b><span>semanas<br>documentadas</span></li>
+              <li><b>IX</b><span>ciclo<br>2026-II</span></li>
               <li><b>27</b><span>certificados<br>obtenidos</span></li>
               <li><b>13</b><span>proyectos<br>publicados</span></li>
             </ul>
 
             <dl class="cv-facts">
-              <div><dt>Universidad</dt><dd>UNCP · Huancayo</dd></div>
-              <div><dt>Ciclo</dt><dd>IX · 2026-II</dd></div>
-              <div><dt>Enfoque</dt><dd>Frontend, UX/UI y accesibilidad</dd></div>
-              <div><dt>Correo</dt><dd><a href="mailto:e_2021101343L@uncp.edu.pe">e_2021101343L@uncp.edu.pe</a></dd></div>
+              <div><dt><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M21.42 10.92a1 1 0 0 0-.02-1.84L12.83 5.18a2 2 0 0 0-1.66 0L2.6 9.08a1 1 0 0 0 0 1.83l8.57 3.91a2 2 0 0 0 1.66 0z"/><path d="M22 10v6"/><path d="M6 12.5V16a6 3 0 0 0 12 0v-3.5"/></svg>Universidad</dt><dd>Universidad Nacional del Centro del Perú</dd></div>
+              <div><dt><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M20 10c0 5-5.54 10.19-7.4 11.8a1 1 0 0 1-1.2 0C9.54 20.19 4 15 4 10a8 8 0 0 1 16 0"/><circle cx="12" cy="10" r="3"/></svg>Ubicación</dt><dd>Huancayo, Junín · Perú</dd></div>
+              <div><dt><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="10"/><circle cx="12" cy="12" r="6"/><circle cx="12" cy="12" r="2"/></svg>Enfoque</dt><dd>Frontend, UX/UI y accesibilidad</dd></div>
+              <div><dt><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><rect width="20" height="16" x="2" y="4" rx="2"/><path d="m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7"/></svg>Correo</dt><dd><a href="mailto:e_2021101343L@uncp.edu.pe">e_2021101343L@uncp.edu.pe</a></dd></div>
             </dl>
             <div class="cv-actions">
-              <a class="btn btn-black-pill" id="cv-download" href="assets/CV-Steven-Huamanlazo-Pariona.pdf" download="CV-Steven-Huamanlazo-Pariona.pdf">↓ Descargar CV</a>
+              <a class="btn btn-black-pill" id="cv-download" href="assets/CV-Steven-Huamanlazo-Pariona.pdf" download="CV-Steven-Huamanlazo-Pariona.pdf" aria-haspopup="dialog"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M12 15V3"/><path d="m7 10 5 5 5-5"/><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/></svg>Descargar CV</a>
               <a class="btn btn-outline-circle" href="https://www.linkedin.com/in/steven-huamanlazo/" target="_blank" rel="noopener">LinkedIn ↗</a>
               <a class="btn btn-outline-circle" href="https://github.com/stevenhuamanlazo" target="_blank" rel="noopener">GitHub ↗</a>
             </div>
@@ -318,7 +318,7 @@
                   <span class="cv-ico" aria-hidden="true"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><rect width="18" height="12" x="3" y="4" rx="2" ry="2" /> <line x1="2" x2="22" y1="20" y2="20" /></svg></span>
                   <div>
                     <h3>Desarrollo de Aplicaciones Web (IS093A)</h3>
-                    <p>Portafolio electrónico con <span data-sem-total>16</span> semanas documentadas: prácticas, código y reflexión.</p>
+                    <p>Portafolio electrónico del curso: prácticas, proyectos, código y reflexión.</p>
                     <p class="cv-row"><a class="cv-go" href="cuaderno.html">Abrir el cuaderno</a></p>
                   </div>
                   <span class="cv-when">2026-II · EN CURSO</span>
@@ -417,6 +417,33 @@
         </div>
       </div>
     </section>
+
+
+    <!-- Vista previa del CV antes de descargarlo -->
+    <dialog class="cvp" id="cv-preview" aria-labelledby="cvp-title">
+      <div class="cvp-bar">
+        <div class="cvp-info">
+          <span class="cvp-file" aria-hidden="true">PDF</span>
+          <div>
+            <strong id="cvp-title">Currículum vitae — Steven Luis Huamanlazo Pariona</strong>
+            <small>Formato Harvard · A4 · 1 página · 42 KB</small>
+          </div>
+        </div>
+        <div class="cvp-actions">
+          <a class="cvp-btn cvp-btn--ghost" href="assets/CV-Steven-Huamanlazo-Pariona.pdf" target="_blank" rel="noopener">Abrir en pestaña ↗</a>
+          <a class="cvp-btn cvp-btn--primary" href="assets/CV-Steven-Huamanlazo-Pariona.pdf" download="CV-Steven-Huamanlazo-Pariona.pdf"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M12 15V3"/><path d="m7 10 5 5 5-5"/><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/></svg>Descargar PDF</a>
+          <button class="cvp-close" type="button" aria-label="Cerrar vista previa">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true" focusable="false"><path d="M18 6 6 18M6 6l12 12"/></svg>
+          </button>
+        </div>
+      </div>
+      <div class="cvp-body">
+        <img class="cvp-page" alt="Vista previa de la página del currículum en formato Harvard" width="1654" height="2340"
+             data-src="assets/cv-preview-1654.webp"
+             data-srcset="assets/cv-preview-900.webp 900w, assets/cv-preview-1654.webp 1654w"
+             sizes="(max-width: 900px) 92vw, 760px" />
+      </div>
+    </dialog>
 
     <!-- CERTIFICADOS -->
     <section class="section certs-section" id="certificados">
