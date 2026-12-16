@@ -129,4 +129,20 @@
       });
     });
   }
+
+  /* ---------- 5. Filtros de certificados ---------- */
+  const certFilters = document.querySelector(".cert-filters");
+  if (certFilters) {
+    const certCards = [...document.querySelectorAll(".cert-grid .cert-card")];
+    certFilters.querySelectorAll(".cert-filter").forEach((btn) => {
+      const cat = btn.dataset.cat;
+      btn.querySelector("span").textContent = cat === "todos" ? certCards.length : certCards.filter((c) => c.dataset.cat === cat).length;
+      btn.addEventListener("click", () => {
+        certFilters.querySelectorAll(".cert-filter").forEach((b) => b.setAttribute("aria-pressed", String(b === btn)));
+        certCards.forEach((c) => { c.hidden = !(cat === "todos" || c.dataset.cat === cat); });
+        const live = document.getElementById("cert-live");
+        if (live) live.textContent = certCards.filter((c) => !c.hidden).length + " certificados mostrados";
+      });
+    });
+  }
 })();
