@@ -1,0 +1,107 @@
+/* ==========================================================================
+   CURRÍCULUM — tipografía y estructura del documento (formato Harvard).
+   La usan dos páginas: la sección "Trayectoria" del portafolio (pantalla)
+   y cv/cv.html, de donde se genera el PDF descargable (A4).
+   ========================================================================== */
+
+@font-face {
+  font-family: "Source Serif CV"; font-weight: 400; font-style: normal; font-display: swap;
+  src: url("../assets/fonts/source-serif-4-400.woff2") format("woff2");
+}
+@font-face {
+  font-family: "Source Serif CV"; font-weight: 400; font-style: italic; font-display: swap;
+  src: url("../assets/fonts/source-serif-4-400-italic.woff2") format("woff2");
+}
+@font-face {
+  font-family: "Source Serif CV"; font-weight: 700; font-style: normal; font-display: swap;
+  src: url("../assets/fonts/source-serif-4-700.woff2") format("woff2");
+}
+@font-face {
+  font-family: "Mono CV"; font-weight: 500; font-style: normal; font-display: swap;
+  src: url("../assets/fonts/jetbrains-mono-500.woff2") format("woff2");
+}
+@font-face {
+  font-family: "Mono CV"; font-weight: 700; font-style: normal; font-display: swap;
+  src: url("../assets/fonts/jetbrains-mono-700.woff2") format("woff2");
+}
+
+.hv-doc {
+  --hv-ink: #1b1d1c;
+  --hv-soft: #4b504e;
+  --hv-mute: #7a7f7c;
+  --hv-accent: #0f766e;
+  --hv-rule: #c9d6d3;
+  font-family: "Source Serif CV", Georgia, "Times New Roman", serif;
+  font-size: 10pt; line-height: 1.32; color: var(--hv-ink);
+  font-variant-numeric: lining-nums;
+  text-align: left;
+}
+.hv-doc * { box-sizing: border-box; }
+.hv-doc a { color: inherit; text-decoration: none; }
+.hv-doc ul { margin: 0; padding: 0; list-style: none; }
+.hv-doc p { margin: 0; }
+
+/* ---------- Encabezado tipo membrete ---------- */
+.hv-head {
+  display: grid; grid-template-columns: 1fr auto; align-items: end; column-gap: 1.5em;
+  padding-bottom: 0.55em; border-bottom: 1.6pt solid var(--hv-ink);
+}
+.hv-name {
+  font-family: "Source Serif CV", Georgia, "Times New Roman", serif;
+  margin: 0; font-size: 21pt; line-height: 1.05; font-weight: 700;
+  letter-spacing: 0.005em; color: var(--hv-ink);
+}
+.hv-role { margin-top: 0.3em !important; font-size: 10.2pt; font-style: italic; color: var(--hv-soft); }
+.hv-stamp {
+  font: 500 6.6pt/1.5 "Mono CV", ui-monospace, monospace; letter-spacing: 0.14em;
+  text-transform: uppercase; color: var(--hv-accent); text-align: right;
+}
+.hv-stamp b { display: block; font-weight: 700; font-size: 11pt; letter-spacing: 0.04em; color: var(--hv-ink); }
+.hv-contact {
+  display: flex; flex-wrap: wrap; gap: 0.15em 0; margin-top: 0.55em !important;
+  font-size: 8.8pt; color: var(--hv-soft);
+}
+.hv-contact li + li::before { content: "·"; margin: 0 0.55em; color: var(--hv-accent); font-weight: 700; }
+.hv-contact a { border-bottom: 0.5pt solid var(--hv-rule); }
+
+/* ---------- Secciones: título con regla que corre hasta el margen ---------- */
+.hv-sec { margin-top: 0.9em; }
+.hv-sec > h2, .hv-sec > h4 { break-after: avoid; }
+.hv-sec > h2, .hv-sec > h4 {
+  display: flex; align-items: center; gap: 0.7em;
+  margin: 0 0 0.5em; font: 700 7.6pt/1 "Mono CV", ui-monospace, monospace;
+  letter-spacing: 0.17em; text-transform: uppercase; color: var(--hv-accent);
+}
+.hv-sec > h2::after, .hv-sec > h4::after { content: ""; flex: 1; height: 0.6pt; background: var(--hv-rule); }
+.hv-sec > p { color: var(--hv-ink); }
+
+/* ---------- Entradas: organización / lugar · cargo / fecha ---------- */
+.hv-entry { break-inside: avoid; }
+.hv-entry + .hv-entry { margin-top: 0.7em; }
+.hv-line { display: flex; justify-content: space-between; align-items: baseline; gap: 1em; }
+.hv-line > :first-child { min-width: 0; }
+.hv-org { font-weight: 700; font-size: 9.6pt; letter-spacing: 0.02em; }
+.hv-place { font-size: 8.8pt; color: var(--hv-soft); white-space: nowrap; }
+.hv-title { font-style: italic; color: var(--hv-soft); }
+.hv-date {
+  font: 500 7.8pt "Mono CV", ui-monospace, monospace; color: var(--hv-accent);
+  white-space: nowrap; letter-spacing: 0.02em;
+}
+.hv-stack { font-size: 8.7pt; color: var(--hv-mute); margin-top: 0.1em !important; }
+.hv-bullets { margin-top: 0.28em !important; }
+.hv-bullets li { position: relative; padding-left: 1.05em; }
+.hv-bullets li + li { margin-top: 0.12em; }
+.hv-bullets li::before {
+  content: ""; position: absolute; left: 0.15em; top: 0.62em;
+  width: 0.42em; height: 1pt; background: var(--hv-accent);
+}
+
+/* ---------- Listas compactas: certificaciones y habilidades ---------- */
+.hv-certs li { display: flex; justify-content: space-between; align-items: baseline; gap: 1em; }
+.hv-certs li + li { margin-top: 0.18em; }
+.hv-certs .hv-issuer { color: var(--hv-soft); }
+.hv-note { margin-top: 0.4em !important; font-size: 8.6pt; color: var(--hv-mute); font-style: italic; }
+
+.hv-skills { display: grid; grid-template-columns: max-content 1fr; gap: 0.16em 1em; margin: 0; }
+.hv-skills dt { font-weight: 700; }
+.hv-skills dd { margin: 0; color: var(--hv-ink); }

@@ -794,3 +794,7 @@ html[data-theme="dark"] .cv-creds-list b { color: var(--g2, #5eead4); }
   .cv-metrics { padding: 0.8rem 0; }
   .cv-creds-head { align-items: flex-start; }
 }
+
+/* Botón "Descargar CV": a todo el ancho, con LinkedIn y GitHub debajo */
+.cv-actions #cv-download { flex-basis: 100%; justify-content: center; text-align: center; }
+.cv-actions .btn-outline-circle { flex: 1; justify-content: center; text-align: center; }
