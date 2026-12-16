@@ -1,0 +1,318 @@
+<!-- Semana 16: se carga automáticamente en cuaderno.html (cuaderno/js/cargar.js) -->
+<li class="week-card" id="semana-16">
+        <div class="week-marker" aria-hidden="true">16</div>
+        <article class="card-body">
+          <header class="card-header">
+            <span class="week-label">REGISTRO SEMANAL</span>
+            <h2>Semana 16</h2>
+          </header>
+
+          <section class="section-block">
+            <h3>1. Descripción de temas aprendidos con mis propias palabras</h3>
+            <p class="hint">Semana de evaluación final del curso teórico: construir, en una sola sesión, una aplicación web completa con autenticación JWT y un CRUD protegido.</p>
+            <div class="entry">
+
+              <details class="topic" open>
+                <summary>Autenticación sin sesión: qué es realmente un JWT</summary>
+                <div class="topic-body">
+                  <p>Un JWT no es una sesión guardada en el servidor: es un texto firmado que el propio servidor emite y que el cliente devuelve en cada petición. El servidor no guarda nada; cuando recibe el token, verifica la firma con su clave secreta y, si cuadra, confía en lo que el token dice. Por eso Spring Security se configura como <code>STATELESS</code>: no hay <em>JSESSIONID</em>, no hay memoria de quién entró.</p>
+                  <p>Lo que me ordenó la cabeza fue ver las tres partes del token (cabecera, contenido y firma) y entender que el contenido <strong>no está cifrado, solo firmado</strong>: cualquiera puede leer el usuario y la fecha de expiración, pero nadie puede cambiarlos sin romper la firma. Por eso un token nunca debe llevar la contraseña ni datos sensibles.</p>
+                  <div class="table-wrap"><table><thead><tr><th>Pieza</th><th>Qué guarda</th></tr></thead><tbody>
+                    <tr><td>Cabecera</td><td>El algoritmo de firma (HMAC-SHA)</td></tr>
+                    <tr><td>Contenido (<em>claims</em>)</td><td><code>subject</code> con el usuario, <code>issuedAt</code> y <code>expiration</code></td></tr>
+                    <tr><td>Firma</td><td>El resultado de firmar las dos partes anteriores con la clave secreta del servidor</td></tr>
+                  </tbody></table></div>
+                </div>
+              </details>
+
+              <details class="topic">
+                <summary>El filtro que se ejecuta antes del controlador</summary>
+                <div class="topic-body">
+                  <p>La pieza que más me costó ubicar fue el <code>JwtAuthFilter</code>: un filtro que corre <strong>antes</strong> de que la petición llegue al controlador. Lee la cabecera <code>Authorization: Bearer &lt;token&gt;</code>, verifica el token y, si es válido, deja la identidad del usuario en el contexto de seguridad de Spring. Si no hay token o está vencido, el filtro simplemente no autentica a nadie y deja que Spring Security responda <code>401</code> por su cuenta.</p>
+                  <p>Entender eso cambió cómo leo el código: el controlador de estudiantes no tiene ni una línea sobre seguridad, porque para cuando se ejecuta, la decisión de si la petición pasa o no ya se tomó en el filtro. La seguridad está declarada en un solo lugar (<code>SecurityConfig</code>): <code>/register</code> y <code>/login</code> públicos, todo lo demás autenticado.</p>
+                </div>
+              </details>
+
+              <details class="topic">
+                <summary>Contraseñas con BCrypt: por qué no se pueden "recuperar"</summary>
+                <div class="topic-body">
+                  <p>Las contraseñas no se guardan, se guarda su <em>hash</em> con BCrypt. Al iniciar sesión, el servidor no descifra nada: vuelve a procesar la contraseña recibida y compara con <code>encoder.matches(...)</code>. Aprendí que BCrypt incluye una sal distinta en cada hash, así que la misma contraseña guardada dos veces produce textos distintos en la base de datos, y eso es lo que impide atacar toda la tabla de una sola pasada.</p>
+                </div>
+              </details>
+
+              <details class="topic">
+                <summary>CORS y los dos puertos: por qué el navegador bloquea lo que curl permite</summary>
+                <div class="topic-body">
+                  <p>Con el backend en <code>localhost:8080</code> y el frontend en <code>localhost:5173</code>, el navegador los trata como orígenes distintos y bloquea las peticiones hasta que el servidor dice explícitamente que ese origen es bienvenido. Lo revelador fue que desde la terminal todo funcionaba y en el navegador no: no era un error del código, era el navegador aplicando su regla de origen cruzado. La solución fue declarar el origen permitido en <code>SecurityConfig</code> y dejar pasar las peticiones <code>OPTIONS</code> de verificación previa.</p>
+                </div>
+              </details>
+
+              <details class="topic">
+                <summary>Validar en el servidor y responder con el código HTTP correcto</summary>
+                <div class="topic-body">
+                  <p>Las reglas (DNI de 8 dígitos, correo válido, campos obligatorios, código y DNI únicos) se declaran como anotaciones sobre la entidad y se activan con <code>@Valid</code> en el controlador. Un <code>@RestControllerAdvice</code> centraliza los errores para que el frontend reciba siempre la misma forma de respuesta, y cada caso con su código correcto: <code>400</code> si el dato está mal escrito y <code>409</code> si choca con un registro que ya existe. Antes habría devuelto <code>400</code> para todo; separar "dato inválido" de "dato repetido" hace que el mensaje en pantalla sea útil.</p>
+                </div>
+              </details>
+
+            </div>
+          </section>
+
+          <section class="section-block">
+            <h3>2. Ejercicios de laboratorio - Resultados</h3>
+            <dl class="lab-grid">
+
+              <div class="lab-item span-full"><dt>Ejercicio</dt><dd>
+                <p><strong>Examen final del curso teórico — Sistema de Gestión de Estudiantes con autenticación JWT.</strong> Desarrollado el martes 15 de diciembre de 2026, de forma individual. Aplicación web completa: API REST en Java 17 con Spring Boot, Spring Security y JWT sobre MySQL, e interfaz en React (Vite) que consume la API con axios y guarda el token en <code>LocalStorage</code>. El sistema permite registrarse, iniciar sesión y administrar la nómina de estudiantes (crear, listar, editar y eliminar), con todas las rutas de datos protegidas por token.</p>
+              </dd></div>
+
+              <div class="lab-item span-full"><dt>Procedimiento</dt><dd>
+                <ol>
+                  <li><strong>Base de datos:</strong> se prepararon tres scripts SQL en <code>backend/database/</code> — creación de la base <code>estudiantes_db</code>, creación de las tablas <code>usuarios</code> y <code>estudiantes</code> (con <code>codigo</code> y <code>dni</code> únicos), y datos de ejemplo opcionales. Hibernate también crea el esquema al arrancar.</li>
+                  <li><strong>Entidades:</strong> <code>Usuario</code> (usuario y contraseña cifrada) y <code>Estudiante</code> (código, DNI, nombres, apellidos, correo y carrera), con las validaciones declaradas directamente sobre los campos.</li>
+                  <li><strong>Seguridad:</strong> <code>JwtService</code> para emitir y verificar el token con clave HMAC y tiempo de expiración configurable; <code>JwtAuthFilter</code> registrado antes del filtro de usuario y contraseña de Spring; <code>SecurityConfig</code> en modo <code>STATELESS</code>, con CSRF desactivado (innecesario sin cookies de sesión), CORS limitado a <code>http://localhost:5173</code> y respuesta <code>401</code> ante peticiones sin credenciales válidas.</li>
+                  <li><strong>Autenticación:</strong> <code>POST /register</code> cifra la contraseña con BCrypt y rechaza usuarios repetidos con <code>409</code>; <code>POST /login</code> compara el hash y devuelve el token JWT junto al nombre de usuario.</li>
+                  <li><strong>CRUD protegido:</strong> <code>EstudianteController</code> expone <code>GET</code>, <code>POST</code>, <code>PUT</code> y <code>DELETE</code> sobre <code>/students</code>, verificando en el alta y en la edición que el código y el DNI no estén tomados por otro registro.</li>
+                  <li><strong>Manejo de errores:</strong> un <code>GlobalExceptionHandler</code> traduce los conflictos a <code>409</code>, los errores de validación a <code>400</code> con el primer mensaje legible, y las violaciones de integridad de la base de datos a un mensaje único.</li>
+                  <li><strong>Frontend:</strong> un interceptor de axios adjunta automáticamente <code>Authorization: Bearer &lt;token&gt;</code> a cada petición; la aplicación decide qué mostrar según haya token guardado o no, y si la API responde <code>401</code> cierra la sesión y vuelve al login.</li>
+                  <li><strong>Interfaz:</strong> pantalla de acceso con registro e inicio de sesión, y panel con barra lateral, indicadores (estudiantes registrados, carreras, último registro), formulario de alta, buscador por nombre/código/DNI y nómina con acciones de editar y eliminar.</li>
+                  <li><strong>Comprobación:</strong> se verificó desde la terminal que <code>GET /students</code> sin token responde <code>401</code> y que, tras registrarse e iniciar sesión, la misma ruta con el token responde <code>200</code> con los estudiantes.</li>
+                </ol>
+              </dd></div>
+
+              <div class="lab-item span-full"><dt>Resultado</dt><dd>
+                <p>Sistema funcionando de punta a punta: registro de usuario, inicio de sesión con emisión de token, nómina de estudiantes con búsqueda e indicadores, alta con validación en el servidor, edición que conserva la unicidad de código y DNI, eliminación, cierre de sesión y vista adaptada a móvil. La comprobación de seguridad quedó documentada en consola: la misma ruta responde <code>401</code> sin token y <code>200</code> con token JWT, que es exactamente lo que pedía demostrar la evaluación.</p>
+              </dd></div>
+
+              <div class="lab-item span-full"><dt>Observaciones</dt><dd>
+                <p>El error que más tiempo me quitó no fue de código sino de origen cruzado: el backend respondía bien desde la terminal pero el navegador bloqueaba las peticiones del frontend hasta declarar <code>http://localhost:5173</code> como origen permitido y dejar pasar las peticiones <code>OPTIONS</code>. Otro detalle: al desactivar CSRF me quedó la duda de si estaba abriendo un hueco, hasta entender que la protección CSRF existe para cookies que el navegador envía solas, y un token que la aplicación adjunta a mano no tiene ese problema.</p>
+                <p>En la edición, la primera versión comparaba el código contra toda la tabla y bloqueaba guardar un estudiante con su propio código sin cambios; se resolvió comparando contra los demás registros excluyendo el propio id (<code>existsByCodigoAndIdNot</code>). La contraseña de MySQL se pasa como variable de entorno <code>DB_PASSWORD</code> en vez de dejarla escrita en <code>application.properties</code>.</p>
+                <div class="table-wrap"><table><caption>Repositorio de la semana 16</caption><thead><tr><th>Trabajo</th><th>Enlace</th></tr></thead><tbody>
+                  <tr><td>Examen final (individual) — Gestión de Estudiantes con JWT</td><td><a href="https://github.com/stevenhuamanlazo/gestion-estudiantes-jwt" target="_blank" rel="noopener">stevenhuamanlazo/gestion-estudiantes-jwt</a></td></tr>
+                </tbody></table></div>
+              </dd></div>
+
+              <div class="lab-item span-full"><dt>Evidencia</dt><dd>
+                <ul>
+                  <li>Código fuente: <a href="https://github.com/stevenhuamanlazo/gestion-estudiantes-jwt" target="_blank" rel="noopener">github.com/stevenhuamanlazo/gestion-estudiantes-jwt</a></li>
+                  <li>Backend: Java 17 · Spring Boot · Spring Security · JWT · Spring Data JPA · MySQL (<code>localhost:8080</code>)</li>
+                  <li>Frontend: React con Vite · axios · token en <code>LocalStorage</code> (<code>localhost:5173</code>)</li>
+                  <li>Rutas públicas: <code>POST /register</code>, <code>POST /login</code> — Rutas protegidas: <code>GET</code>, <code>POST</code>, <code>PUT</code>, <code>DELETE</code> sobre <code>/students</code></li>
+                </ul>
+              </dd></div>
+
+              <div class="lab-item span-full"><dt>Capturas</dt><dd>
+                <ol class="shots" aria-label="Capturas del sistema de gestión de estudiantes">
+                  <li><figure class="shot-card">
+                    <a class="shot-link" href="assets/Sem16/s16_01_login.jpg" target="_blank" rel="noopener"><img src="assets/Sem16/s16_01_login.jpg" alt="Pantalla de acceso al sistema con inicio de sesión y registro de usuario." loading="lazy" /></a>
+                    <figcaption>Acceso al sistema: inicio de sesión y registro.</figcaption>
+                  </figure></li>
+                  <li><figure class="shot-card">
+                    <a class="shot-link" href="assets/Sem16/s16_02_lista_estudiantes.jpg" target="_blank" rel="noopener"><img src="assets/Sem16/s16_02_lista_estudiantes.jpg" alt="Panel con indicadores, formulario de nuevo estudiante y nómina de estudiantes registrados." loading="lazy" /></a>
+                    <figcaption>Panel principal con indicadores y nómina de estudiantes.</figcaption>
+                  </figure></li>
+                  <li><figure class="shot-card">
+                    <a class="shot-link" href="assets/Sem16/s16_03_formulario_registro.jpg" target="_blank" rel="noopener"><img src="assets/Sem16/s16_03_formulario_registro.jpg" alt="Formulario de registro de estudiante con los campos completados." loading="lazy" /></a>
+                    <figcaption>Formulario de alta con los datos del estudiante.</figcaption>
+                  </figure></li>
+                  <li><figure class="shot-card">
+                    <a class="shot-link" href="assets/Sem16/s16_04_registro_exitoso.jpg" target="_blank" rel="noopener"><img src="assets/Sem16/s16_04_registro_exitoso.jpg" alt="Confirmación de registro exitoso con el nuevo estudiante en la nómina." loading="lazy" /></a>
+                    <figcaption>Registro exitoso: el estudiante aparece en la nómina.</figcaption>
+                  </figure></li>
+                  <li><figure class="shot-card">
+                    <a class="shot-link" href="assets/Sem16/s16_05_edicion.jpg" target="_blank" rel="noopener"><img src="assets/Sem16/s16_05_edicion.jpg" alt="Formulario en modo edición con los datos de un estudiante existente." loading="lazy" /></a>
+                    <figcaption>Edición de un estudiante ya registrado.</figcaption>
+                  </figure></li>
+                  <li><figure class="shot-card">
+                    <a class="shot-link" href="assets/Sem16/s16_06_edicion_guardada.jpg" target="_blank" rel="noopener"><img src="assets/Sem16/s16_06_edicion_guardada.jpg" alt="Nómina mostrando los datos del estudiante ya actualizados." loading="lazy" /></a>
+                    <figcaption>Cambios guardados y reflejados en la nómina.</figcaption>
+                  </figure></li>
+                  <li><figure class="shot-card">
+                    <a class="shot-link" href="assets/Sem16/s16_07_validacion_duplicado.jpg" target="_blank" rel="noopener"><img src="assets/Sem16/s16_07_validacion_duplicado.jpg" alt="Mensaje de error del servidor al intentar registrar un código ya existente." loading="lazy" /></a>
+                    <figcaption>Validación del servidor: código duplicado rechazado.</figcaption>
+                  </figure></li>
+                  <li><figure class="shot-card">
+                    <a class="shot-link" href="assets/Sem16/s16_08_responsive_movil.jpg" target="_blank" rel="noopener"><img src="assets/Sem16/s16_08_responsive_movil.jpg" alt="Vista del sistema adaptada a la pantalla de un celular." loading="lazy" /></a>
+                    <figcaption>Vista adaptada a móvil.</figcaption>
+                  </figure></li>
+                  <li><figure class="shot-card">
+                    <a class="shot-link" href="assets/Sem16/s16_09_backend_mysql.jpg" target="_blank" rel="noopener"><img src="assets/Sem16/s16_09_backend_mysql.jpg" alt="Consola con el servidor Spring Boot en ejecución y conectado a MySQL." loading="lazy" /></a>
+                    <figcaption>Servidor Spring Boot en ejecución y conectado a MySQL.</figcaption>
+                  </figure></li>
+                  <li><figure class="shot-card">
+                    <a class="shot-link" href="assets/Sem16/s16_10_api_401_200_jwt.jpg" target="_blank" rel="noopener"><img src="assets/Sem16/s16_10_api_401_200_jwt.jpg" alt="Prueba en consola: la ruta protegida responde 401 sin token y 200 con token JWT." loading="lazy" /></a>
+                    <figcaption>La misma ruta: <code>401</code> sin token, <code>200</code> con token JWT.</figcaption>
+                  </figure></li>
+                </ol>
+              </dd></div>
+
+              <div class="lab-item span-full"><dt>Código</dt><dd>
+                <ol class="code-files">
+
+                  <li><figure class="code-file">
+                    <figcaption>backend/src/main/java/pe/edu/uncp/backend/security/JwtService.java</figcaption>
+<pre><code class="language-java">@Component
+public class JwtService {
+
+    private final SecretKey key;
+    private final long expirationMs;
+
+    public JwtService(@Value("${app.jwt.secret}") String secret,
+                      @Value("${app.jwt.expiration-ms}") long expirationMs) {
+        this.key = Keys.hmacShaKeyFor(secret.getBytes(StandardCharsets.UTF_8));
+        this.expirationMs = expirationMs;
+    }
+
+    public String generarToken(String username) {
+        Date ahora = new Date();
+        return Jwts.builder()
+                .subject(username)
+                .issuedAt(ahora)
+                .expiration(new Date(ahora.getTime() + expirationMs))
+                .signWith(key)
+                .compact();
+    }
+
+    // Lanza JwtException si el token es inválido o expiró
+    public String obtenerUsername(String token) {
+        return Jwts.parser().verifyWith(key).build()
+                .parseSignedClaims(token).getPayload().getSubject();
+    }
+}</code></pre>
+                  </figure></li>
+
+                  <li><figure class="code-file">
+                    <figcaption>backend/src/main/java/pe/edu/uncp/backend/security/JwtAuthFilter.java</figcaption>
+<pre><code class="language-java">public class JwtAuthFilter extends OncePerRequestFilter {
+
+    private final JwtService jwtService;
+
+    public JwtAuthFilter(JwtService jwtService) {
+        this.jwtService = jwtService;
+    }
+
+    @Override
+    protected void doFilterInternal(HttpServletRequest request, HttpServletResponse response,
+                                    FilterChain chain) throws ServletException, IOException {
+        String header = request.getHeader("Authorization");
+        if (header != null &amp;&amp; header.startsWith("Bearer ")) {
+            try {
+                String username = jwtService.obtenerUsername(header.substring(7));
+                var auth = new UsernamePasswordAuthenticationToken(username, null, List.of());
+                SecurityContextHolder.getContext().setAuthentication(auth);
+            } catch (Exception e) {
+                // token inválido: no se autentica y Spring Security responde 401
+            }
+        }
+        chain.doFilter(request, response);
+    }
+}</code></pre>
+                  </figure></li>
+
+                  <li><figure class="code-file">
+                    <figcaption>backend/src/main/java/pe/edu/uncp/backend/config/SecurityConfig.java</figcaption>
+<pre><code class="language-java">@Bean
+public SecurityFilterChain filterChain(HttpSecurity http, JwtService jwtService) throws Exception {
+    http.cors(Customizer.withDefaults())
+        .csrf(csrf -&gt; csrf.disable())
+        .sessionManagement(s -&gt; s.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
+        .authorizeHttpRequests(a -&gt; a
+            .requestMatchers("/register", "/login", "/error").permitAll()
+            .requestMatchers(HttpMethod.OPTIONS, "/**").permitAll()
+            .anyRequest().authenticated())
+        .exceptionHandling(e -&gt; e.authenticationEntryPoint(new HttpStatusEntryPoint(HttpStatus.UNAUTHORIZED)))
+        .addFilterBefore(new JwtAuthFilter(jwtService), UsernamePasswordAuthenticationFilter.class);
+    return http.build();
+}
+
+@Bean
+public CorsConfigurationSource corsConfigurationSource() {
+    CorsConfiguration cfg = new CorsConfiguration();
+    cfg.setAllowedOrigins(List.of("http://localhost:5173"));
+    cfg.setAllowedMethods(List.of("GET", "POST", "PUT", "DELETE", "OPTIONS"));
+    cfg.setAllowedHeaders(List.of("*"));
+    UrlBasedCorsConfigurationSource src = new UrlBasedCorsConfigurationSource();
+    src.registerCorsConfiguration("/**", cfg);
+    return src;
+}</code></pre>
+                  </figure></li>
+
+                  <li><figure class="code-file">
+                    <figcaption>backend/src/main/java/pe/edu/uncp/backend/controller/AuthController.java</figcaption>
+<pre><code class="language-java">@PostMapping("/register")
+public ResponseEntity&lt;Map&lt;String, String&gt;&gt; register(@Valid @RequestBody AuthRequest req) {
+    if (usuarios.existsByUsername(req.username())) {
+        return ResponseEntity.status(HttpStatus.CONFLICT).body(Map.of("message", "El usuario ya existe"));
+    }
+    Usuario u = new Usuario();
+    u.setUsername(req.username());
+    u.setPassword(encoder.encode(req.password()));   // BCrypt
+    usuarios.save(u);
+    return ResponseEntity.status(HttpStatus.CREATED).body(Map.of("message", "Usuario registrado"));
+}
+
+@PostMapping("/login")
+public ResponseEntity&lt;Map&lt;String, String&gt;&gt; login(@Valid @RequestBody AuthRequest req) {
+    return usuarios.findByUsername(req.username())
+            .filter(u -&gt; encoder.matches(req.password(), u.getPassword()))
+            .map(u -&gt; ResponseEntity.ok(Map.of("token", jwt.generarToken(u.getUsername()),
+                                               "username", u.getUsername())))
+            .orElseGet(() -&gt; ResponseEntity.status(HttpStatus.UNAUTHORIZED)
+                    .body(Map.of("message", "Credenciales inválidas")));
+}</code></pre>
+                  </figure></li>
+
+                  <li><figure class="code-file">
+                    <figcaption>backend/src/main/java/pe/edu/uncp/backend/model/Estudiante.java — validaciones del servidor</figcaption>
+<pre><code class="language-java">@NotBlank(message = "El código es obligatorio")
+@Column(nullable = false, unique = true, length = 20)
+private String codigo;
+
+@NotBlank(message = "El DNI es obligatorio")
+@Pattern(regexp = "\\d{8}", message = "El DNI debe tener 8 dígitos")
+@Column(nullable = false, unique = true, length = 8)
+private String dni;
+
+@NotBlank(message = "El correo es obligatorio")
+@Email(message = "Correo electrónico no válido")
+@Column(nullable = false, length = 120)
+private String correo;</code></pre>
+                  </figure></li>
+
+                  <li><figure class="code-file">
+                    <figcaption>frontend/src/api.js — el token viaja solo en cada petición</figcaption>
+<pre><code class="language-javascript">import axios from "axios";
+
+const api = axios.create({ baseURL: "http://localhost:8080" });
+
+// Agrega el token JWT guardado en LocalStorage a cada petición
+api.interceptors.request.use((config) =&gt; {
+  const token = localStorage.getItem("token");
+  if (token) config.headers.Authorization = `Bearer ${token}`;
+  return config;
+});
+
+export default api;</code></pre>
+                  </figure></li>
+
+                </ol>
+              </dd></div>
+
+            </dl>
+          </section>
+
+          <section class="section-block">
+            <h3>3. Reflexión sobre lo aprendido</h3>
+            <div class="reflect-block">
+              <h4>¿Qué aprendí?</h4>
+              <p>Que la autenticación con JWT se entiende mejor al revés de como la había estudiado: no empieza en el login, empieza en el filtro. Mientras no vi que hay una pieza que corre antes del controlador, leía la seguridad como si estuviera repartida por todo el proyecto; cuando la ubiqué, el resto encajó solo — por eso el controlador de estudiantes no menciona la seguridad en ninguna línea y aun así ninguna de sus rutas es pública.</p>
+              <p>También me quedó clara la diferencia entre firmar y cifrar. El contenido del token se puede leer; lo que nadie puede hacer sin la clave del servidor es modificarlo sin invalidar la firma. Y las contraseñas van al revés: con BCrypt no se guardan ni se recuperan, solo se vuelven a procesar para compararlas. Finalmente, separar <code>400</code> de <code>409</code> dejó de ser un detalle de etiqueta: un dato mal escrito y un dato que choca con otro existente son problemas distintos y el usuario necesita saber cuál de los dos tiene.</p>
+            </div>
+            <div class="reflect-block">
+              <h4>¿Cómo aprendí?</h4>
+              <p>Bajo la presión del examen, en una sola sesión y sin margen para quedarme atorado. Lo que más me ayudó fue comprobar cada capa antes de montar la siguiente: primero que el servidor levantara y se conectara a MySQL, después que <code>/login</code> devolviera un token desde la terminal, y recién entonces conectar React. Cuando el navegador bloqueó las peticiones por el origen cruzado, esa secuencia fue la que me permitió descartar rápido que el error estuviera en el backend: si en la terminal respondía bien y en el navegador no, el problema no era la API.</p>
+              <p>La prueba final —pedir la misma ruta sin token y con token, y ver <code>401</code> y luego <code>200</code>— fue la forma más convincente de comprobar que la protección estaba realmente puesta, en vez de confiar en que la pantalla "se veía bien" porque yo ya había iniciado sesión.</p>
+            </div>
+          </section>
+
+        </article>
+</li>
