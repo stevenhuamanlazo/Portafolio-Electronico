@@ -649,3 +649,6 @@ html[data-theme="dark"] .cert-card { box-shadow: 0 10px 26px -18px rgba(0,0,0,.6
   .cert-grid { grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 0.9rem; }
   .cert-card h3 { font-size: 0.84rem; }
 }
+
+/* Enlace del CV hacia la galería de certificados */
+.cv-more { margin: 0.9rem 0 0; text-align: right; }
